@@ -42,7 +42,7 @@ jobs:
           BASE=$(printf '%s' "$PR_JSON" | jq -r '.[0].baseRefName')
           HAS_SKIP_LABEL=$(printf '%s' "$PR_JSON" | jq -r '[.[0].labels[].name] | index("do-not-merge") != null')
           case "$HEAD_BRANCH" in
-            feat/*|fix/*|chore/*|docs/*|test/*|refactor/*) BRANCH_OK=true ;;
+            feat/*|fix/*|chore/*|docs/*|test/*|refactor/*|perf/*|ci/*) BRANCH_OK=true ;;
             *) BRANCH_OK=false ;;
           esac
           if [ "$IS_DRAFT" = "true" ] || [ "$BASE" != "main" ] || [ "$HAS_SKIP_LABEL" = "true" ] || [ "$BRANCH_OK" != "true" ]; then
