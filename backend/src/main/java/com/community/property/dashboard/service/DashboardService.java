@@ -5,7 +5,10 @@ import com.community.property.common.exception.BusinessException;
 import com.community.property.dashboard.dto.DashboardRows;
 import com.community.property.dashboard.dto.DashboardVO;
 import com.community.property.dashboard.mapper.DashboardMapper;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -22,6 +25,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 统计看板聚合服务。
@@ -35,6 +43,7 @@ import java.util.Map;
  *     <li>金额保留 2 位小数（HALF_UP），比率 = 分子 / 分母 * 100，分母为 0 时取 0.00。</li>
  * </ul>
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
@@ -50,11 +59,98 @@ public class DashboardService {
     private static final BigDecimal ZERO_MONEY = new BigDecimal("0.00");
     private static final BigDecimal BALANCE_TOLERANCE = new BigDecimal("0.005");
 
+    private static final int MAX_CACHE_ENTRIES = 64;
+
     private final DashboardMapper dashboardMapper;
+    private final ConcurrentMap<String, CacheEntry> dashboardCache = new ConcurrentHashMap<>();
+    private final Object dashboardCacheLock = new Object();
+
+    /**
+     * 看板聚合缓存 TTL（秒）。24 条聚合 SQL 在高并发下会放大数据库压力；短 TTL 缓存 +
+     * single-flight 首次计算 + stale-while-revalidate 异步刷新，保证 500 并发用户场景下
+     * 的尾延迟稳定（过期后先返回上一版数据并后台刷新，数据最多滞后数秒）。
+     * 测试 profile 设为 0 关闭缓存，保证集成断言实时一致。
+     */
+    @Value("${app.dashboard.cache-seconds:3}")
+    private long cacheSeconds = 3L;
+
+    /** 单一后台刷新线程：同一 key 通过 refreshing 标志保证至多一个刷新任务。 */
+    private final ExecutorService refreshExecutor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "dashboard-cache-refresh");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    @PreDestroy
+    public void shutdownRefreshExecutor() {
+        refreshExecutor.shutdownNow();
+    }
 
     public DashboardVO getDashboard(Long communityId, String startDateText, String endDateText) {
         DateRange range = resolveRange(startDateText, endDateText);
+        long ttlMs = cacheSeconds * 1000L;
+        if (ttlMs <= 0) {
+            return computeDashboard(communityId, range);
+        }
+        String cacheKey = (communityId == null ? "all" : communityId) + "|" + range.startDate() + "|" + range.endDate();
+        CacheEntry entry = dashboardCache.get(cacheKey);
+        if (entry != null) {
+            if (entry.expiresAt <= System.currentTimeMillis()) {
+                triggerAsyncRefresh(cacheKey, entry, communityId, range, ttlMs);
+            }
+            return entry.value;
+        }
+        // 首次加载 single-flight：同一筛选条件只允许一个请求计算，其余请求等待后复用结果。
+        synchronized (dashboardCacheLock) {
+            entry = dashboardCache.get(cacheKey);
+            if (entry != null) {
+                if (entry.expiresAt <= System.currentTimeMillis()) {
+                    triggerAsyncRefresh(cacheKey, entry, communityId, range, ttlMs);
+                }
+                return entry.value;
+            }
+            DashboardVO vo = computeDashboard(communityId, range);
+            long now = System.currentTimeMillis();
+            if (dashboardCache.size() >= MAX_CACHE_ENTRIES) {
+                final long evictBefore = now;
+                dashboardCache.entrySet().removeIf(e -> e.getValue().expiresAt <= evictBefore);
+                if (dashboardCache.size() >= MAX_CACHE_ENTRIES) {
+                    dashboardCache.clear();
+                }
+            }
+            entry = new CacheEntry(vo, now + ttlMs);
+            dashboardCache.put(cacheKey, entry);
+            return vo;
+        }
+    }
 
+    /**
+     * 缓存过期后立即返回旧值（调用方不阻塞），后台单线程刷新；刷新失败保留旧值并短暂退避。
+     */
+    private void triggerAsyncRefresh(String cacheKey, CacheEntry entry, Long communityId, DateRange range, long ttlMs) {
+        if (!entry.refreshing.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            refreshExecutor.execute(() -> {
+                try {
+                    DashboardVO fresh = computeDashboard(communityId, range);
+                    entry.value = fresh;
+                    entry.expiresAt = System.currentTimeMillis() + ttlMs;
+                } catch (Exception ex) {
+                    log.warn("Dashboard cache refresh failed, keep stale snapshot: {}", ex.getMessage());
+                    entry.expiresAt = System.currentTimeMillis() + 1000L;
+                } finally {
+                    entry.refreshing.set(false);
+                }
+            });
+        } catch (Exception ex) {
+            entry.refreshing.set(false);
+            log.warn("Dashboard cache refresh rejected: {}", ex.getMessage());
+        }
+    }
+
+    private DashboardVO computeDashboard(Long communityId, DateRange range) {
         List<DashboardRows.Community> communities = dashboardMapper.selectCommunities(communityId);
 
         DashboardVO vo = new DashboardVO();
@@ -374,6 +470,17 @@ public class DashboardService {
     }
 
     /** 解析并校验后的日期范围及派生边界值。 */
+    private static final class CacheEntry {
+        private volatile DashboardVO value;
+        private volatile long expiresAt;
+        private final AtomicBoolean refreshing = new AtomicBoolean(false);
+
+        private CacheEntry(DashboardVO value, long expiresAt) {
+            this.value = value;
+            this.expiresAt = expiresAt;
+        }
+    }
+
     private record DateRange(LocalDate startDate, LocalDate endDate,
                              LocalDateTime startTime, LocalDateTime endTimeExclusive,
                              String startPeriod, String endPeriod) {

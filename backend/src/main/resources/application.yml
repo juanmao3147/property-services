@@ -94,6 +94,9 @@ app:
   billing:
     scan-cron: ${BILLING_SCAN_CRON:0 5 0 * * *}
     generate-cron: ${BILLING_GENERATE_CRON:0 15 0 1 * *}
+  dashboard:
+    # 看板 24 条聚合 SQL 的短 TTL 缓存（秒）；<=0 关闭。写操作后最多延迟该秒数可见。
+    cache-seconds: ${DASHBOARD_CACHE_SECONDS:3}
   scheduling:
     enabled: ${APP_SCHEDULING_ENABLED:true}
   cors:
