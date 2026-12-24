@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.fund.mapper.FundAccountMapper">
+
+    <insert id="initAccount">
+        INSERT INTO fund_accounts (community_id, building_id, deposit_total, expenditure_total, balance)
+        VALUES (#{communityId}, #{buildingId}, 0.00, 0.00, 0.00)
+        ON DUPLICATE KEY UPDATE community_id = #{communityId}, building_id = building_id
+    </insert>
+
+    <select id="selectForUpdate" resultType="com.community.property.fund.entity.FundAccount">
+        SELECT id, community_id, building_id, deposit_total, expenditure_total, balance, updated_at
+        FROM fund_accounts
+        WHERE building_id = #{buildingId}
+        FOR UPDATE
+    </select>
+
+    <update id="updateTotals" parameterType="com.community.property.fund.entity.FundAccount">
+        UPDATE fund_accounts
+        SET deposit_total = #{depositTotal},
+            expenditure_total = #{expenditureTotal},
+            balance = #{balance},
+            updated_at = NOW()
+        WHERE building_id = #{buildingId}
+    </update>
+
+</mapper>

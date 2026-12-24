@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.fund.mapper.FundDepositMapper">
+
+    <sql id="DepositVoColumns">
+        d.id,
+        d.community_id,
+        c.name AS community_name,
+        d.building_id,
+        b.name AS building_name,
+        d.depositor_name,
+        d.room_no,
+        d.amount,
+        d.deposit_date,
+        d.voucher_no,
+        d.remark,
+        u.real_name AS created_by_name,
+        d.created_at
+    </sql>
+
+    <sql id="DepositJoins">
+        FROM fund_deposits d
+        JOIN communities c ON c.id = d.community_id
+        JOIN buildings b ON b.id = d.building_id
+        LEFT JOIN users u ON u.id = d.created_by
+    </sql>
+
+    <sql id="DepositFilters">
+        <if test="communityId != null">
+            AND d.community_id = #{communityId}
+        </if>
+        <if test="buildingId != null">
+            AND d.building_id = #{buildingId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                d.depositor_name LIKE CONCAT('%', #{keyword}, '%')
+                OR d.voucher_no LIKE CONCAT('%', #{keyword}, '%')
+                OR d.room_no LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="com.community.property.fund.entity.FundDeposit"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fund_deposits
+            (community_id, building_id, depositor_name, room_no, amount, deposit_date,
+             voucher_no, remark, created_by, created_at)
+        VALUES
+            (#{communityId}, #{buildingId}, #{depositorName}, #{roomNo}, #{amount}, #{depositDate},
+             #{voucherNo}, #{remark}, #{createdBy}, COALESCE(#{createdAt}, NOW()))
+    </insert>
+
+    <select id="findById" resultType="com.community.property.fund.vo.FundDepositVO">
+        SELECT <include refid="DepositVoColumns"/>
+        <include refid="DepositJoins"/>
+        WHERE d.id = #{id}
+    </select>
+
+    <select id="selectPage" resultType="com.community.property.fund.vo.FundDepositVO">
+        SELECT <include refid="DepositVoColumns"/>
+        <include refid="DepositJoins"/>
+        <where>
+            <include refid="DepositFilters"/>
+        </where>
+        ORDER BY d.deposit_date DESC, d.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM fund_deposits d
+        <where>
+            <include refid="DepositFilters"/>
+        </where>
+    </select>
+
+    <select id="selectPublicList" resultType="com.community.property.fund.vo.FundDepositVO">
+        SELECT <include refid="DepositVoColumns"/>
+        <include refid="DepositJoins"/>
+        <where>
+            <if test="communityId != null">
+                AND d.community_id = #{communityId}
+            </if>
+            <if test="buildingId != null">
+                AND d.building_id = #{buildingId}
+            </if>
+        </where>
+        ORDER BY d.deposit_date DESC, d.id DESC
+    </select>
+
+</mapper>
