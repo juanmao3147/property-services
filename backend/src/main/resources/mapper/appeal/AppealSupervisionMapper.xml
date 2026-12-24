@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.appeal.mapper.AppealSupervisionMapper">
+
+    <resultMap id="AppealSupervisionMap" type="com.community.property.appeal.entity.AppealSupervision">
+        <id property="id" column="id"/>
+        <result property="appealId" column="appeal_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="userRole" column="user_role"/>
+        <result property="reason" column="reason"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="SupervisionColumns">
+        id, appeal_id, user_id, user_name, user_role, reason, created_at
+    </sql>
+
+    <insert id="insert" parameterType="com.community.property.appeal.entity.AppealSupervision"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO appeal_supervisions (appeal_id, user_id, user_name, user_role, reason, created_at)
+        VALUES (#{appealId}, #{userId}, #{userName}, #{userRole}, #{reason}, COALESCE(#{createdAt}, NOW()))
+    </insert>
+
+    <select id="findByAppealId" resultMap="AppealSupervisionMap">
+        SELECT <include refid="SupervisionColumns"/>
+        FROM appeal_supervisions
+        WHERE appeal_id = #{appealId}
+        ORDER BY created_at ASC, id ASC
+    </select>
+
+</mapper>
