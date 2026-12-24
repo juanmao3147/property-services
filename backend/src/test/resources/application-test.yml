@@ -10,6 +10,8 @@ spring:
 app:
   scheduling:
     enabled: false
+  dashboard:
+    cache-seconds: 0
   wechat:
     mock-enabled: true
   jwt:
