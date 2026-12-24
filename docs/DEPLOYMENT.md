@@ -92,10 +92,10 @@ bash scripts/deploy-podman.sh down     # 停止（保留数据卷）
 
 - MySQL 不映射宿主机端口（只在 compose 网络内可达）；查看/操作数据库：
   `podman exec -it property-services-mysql-compose mysql -uprop -pproppass property_services`
-- 数据持久化：命名卷 `property-services-mysql-data`；`down` 不删除数据，`reset` 会提示确认后清空。
+- 数据持久化：独立命名卷 `property-services-compose-mysql-data`（与 `scripts/start-db.sh` 的开发库卷 `property-services-mysql-data` 隔离）；`down` 不删除数据，`reset` 会提示确认后清空。
 - 首次启动时后端等待 MySQL 健康检查后启动，Flyway 自动建表与种子；管理端等待后端启动。
 - 端口冲突时可在 `deploy/.env` 修改 `ADMIN_PORT` / `BACKEND_PORT`。
-- 两种方式互斥：全栈 Compose 与本地 `start-db.sh` + jar 不建议同时启动（端口/容器名/数据卷不同，但 8088 与 5173 不同；MySQL 不冲突，但请注意区分数据源）。本地演示默认使用方式一。
+- 两种方式可并存：全栈 Compose 使用独立数据卷与 8088/18080 端口，本地开发使用 3307/8080/5173；注意 8080 等端口不要冲突，并区分数据源（演示库 vs 开发库）。本地演示默认使用方式一。
 
 ### 3.1 镜像构建（独立步骤）
 

@@ -73,11 +73,11 @@ case "$ACTION" in
     echo "管理端: http://127.0.0.1:${ADMIN_PORT}   后端: http://127.0.0.1:${BACKEND_PORT}/api/health"
     ;;
   reset)
-    echo "⚠ 即将删除全部容器与 MySQL 数据卷 property-services-mysql-data。"
+    echo "⚠ 即将删除全部容器与 MySQL 数据卷 property-services-compose-mysql-data。"
     read -r -p "确认清空数据请输入 YES: " confirm
     if [ "$confirm" = "YES" ]; then
       "${COMPOSE_CMD[@]}" -f "$COMPOSE_FILE" down -v
-      podman volume rm property-services-mysql-data >/dev/null 2>&1 || true
+      podman volume rm property-services-compose-mysql-data >/dev/null 2>&1 || true
       echo "已清空。"
     else
       echo "已取消。"
