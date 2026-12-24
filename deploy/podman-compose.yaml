@@ -9,7 +9,9 @@
 # 说明：
 # - MySQL 仅暴露给 compose 内部网络（不映射宿主机端口，避免与本地开发库冲突）；
 #   本地调试可用：podman exec -it property-services-mysql-compose mysql -uprop -pproppass property_services
-# - 该方式与 `scripts/start-db.sh` 的本地开发 MySQL（宿主机 3307）互斥；二选一。
+# - 数据卷使用独立的 `property-services-compose-mysql-data`，与 `scripts/start-db.sh` 的开发库
+#   `property-services-mysql-data` 完全隔离；两套环境可并存（注意 8080/8088 端口不要冲突）。
+# - 生产使用请修改所有默认密码/JWT 密钥，并配置真实微信参数。
 # - 生产使用请修改所有默认密码/JWT 密钥，并配置真实微信参数。
 
 name: property-services
@@ -31,7 +33,7 @@ services:
       - --collation-server=utf8mb4_unicode_ci
       - --default-time-zone=+08:00
     volumes:
-      - property-services-mysql-data:/var/lib/mysql
+      - property-services-compose-mysql-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d:ro,Z
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
@@ -91,8 +93,8 @@ services:
       - property-services-net
 
 volumes:
-  property-services-mysql-data:
-    name: property-services-mysql-data
+  property-services-compose-mysql-data:
+    name: property-services-compose-mysql-data
 
 networks:
   property-services-net:
