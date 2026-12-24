@@ -1,0 +1,32 @@
+{
+  "name": "property-services-admin-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "小区物业便民服务系统 · 管理端 Web（Vue 3 + TypeScript + Element Plus + ECharts）",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run type-check && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.23.0",
+    "echarts": "^5.6.0",
+    "element-plus": "^2.14.10",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vue-tsc": "^3.4.4"
+  }
+}

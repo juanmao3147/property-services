@@ -1,0 +1,351 @@
+/* ==========================================================================
+   Element Plus 主题覆盖（绿色系）+ 常用组件外观统一
+   注意：本文件在 element-plus/dist/index.css 之后加载
+   ========================================================================== */
+
+:root {
+  --el-color-primary: #0f9167;
+  --el-color-primary-light-3: #45ad8d;
+  --el-color-primary-light-5: #7cc7b1;
+  --el-color-primary-light-7: #b3e0d1;
+  --el-color-primary-light-8: #d2eee4;
+  --el-color-primary-light-9: #edf9f4;
+  --el-color-primary-dark-2: #0b7452;
+
+  --el-color-success: #18a06a;
+  --el-color-success-light-3: #56ba8e;
+  --el-color-success-light-5: #8bd0b3;
+  --el-color-success-light-7: #bde5d5;
+  --el-color-success-light-8: #d6f0e5;
+  --el-color-success-light-9: #ecf9f3;
+  --el-color-success-dark-2: #138053;
+
+  --el-color-warning: #e2a23c;
+  --el-color-warning-light-3: #eabb6f;
+  --el-color-warning-light-5: #f0ce9b;
+  --el-color-warning-light-7: #f6e2c5;
+  --el-color-warning-light-8: #f9ecd9;
+  --el-color-warning-light-9: #fcf6ec;
+  --el-color-warning-dark-2: #b58230;
+
+  --el-color-danger: #d95d55;
+  --el-color-danger-light-3: #e58681;
+  --el-color-danger-light-5: #ecaba7;
+  --el-color-danger-light-7: #f4cecc;
+  --el-color-danger-light-8: #f8dedd;
+  --el-color-danger-light-9: #fbeeed;
+  --el-color-danger-dark-2: #ae4a44;
+
+  --el-color-error: #d95d55;
+  --el-color-error-light-3: #e58681;
+  --el-color-error-light-5: #ecaba7;
+  --el-color-error-light-7: #f4cecc;
+  --el-color-error-light-8: #f8dedd;
+  --el-color-error-light-9: #fbeeed;
+  --el-color-error-dark-2: #ae4a44;
+
+  --el-color-info: #7c8f88;
+  --el-color-info-light-3: #a3b1ac;
+  --el-color-info-light-5: #bdc8c4;
+  --el-color-info-light-7: #d8dfdc;
+  --el-color-info-light-8: #e5eae8;
+  --el-color-info-light-9: #f2f5f4;
+  --el-color-info-dark-2: #63726d;
+
+  --el-font-family: var(--font-sans);
+  --el-font-size-base: 14px;
+  --el-text-color-primary: var(--c-text);
+  --el-text-color-regular: #3e544d;
+  --el-text-color-secondary: var(--c-text-secondary);
+  --el-text-color-placeholder: #a3b1ab;
+  --el-text-color-disabled: #b8c4bf;
+
+  --el-border-color: var(--c-border-strong);
+  --el-border-color-light: var(--c-border);
+  --el-border-color-lighter: var(--c-border-light);
+  --el-border-color-extra-light: #f2f6f4;
+  --el-border-color-hover: #b8cdc4;
+
+  --el-fill-color: #f0f5f2;
+  --el-fill-color-light: #f5f9f7;
+  --el-fill-color-lighter: #f8fbf9;
+  --el-fill-color-extra-light: #fbfdfc;
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-dark: #e6eeea;
+
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: var(--c-bg);
+  --el-bg-color-overlay: #ffffff;
+
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+  --el-border-radius-round: 999px;
+
+  --el-box-shadow: 0 22px 52px -18px rgba(9, 42, 33, 0.24);
+  --el-box-shadow-light: 0 18px 44px -18px rgba(9, 42, 33, 0.22);
+  --el-box-shadow-lighter: 0 8px 24px -12px rgba(9, 42, 33, 0.16);
+  --el-box-shadow-dark: 0 26px 60px -18px rgba(9, 42, 33, 0.3);
+
+  --el-overlay-color-lighter: rgba(8, 35, 28, 0.42);
+  --el-mask-color: rgba(255, 255, 255, 0.72);
+  --el-disabled-bg-color: #f4f7f5;
+  --el-disabled-text-color: #a9b6b1;
+  --el-disabled-border-color: var(--c-border);
+
+  --el-tag-border-radius: 999px;
+  --el-transition-duration: 0.2s;
+  --el-transition-duration-fast: 0.16s;
+}
+
+/* ------------------------------ Button ------------------------------ */
+.el-button {
+  font-weight: 600;
+  border-radius: 10px;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.el-button--large {
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  box-shadow: 0 10px 22px -14px rgba(15, 145, 103, 0.72);
+}
+
+.el-button--primary:not(.is-plain):not(.is-text):not(.is-link):hover {
+  box-shadow: 0 12px 26px -14px rgba(15, 145, 103, 0.82);
+}
+
+.el-button.is-plain {
+  background: #ffffff;
+}
+
+.el-button + .el-button {
+  margin-left: 0;
+}
+
+/* ------------------------------ 输入类 ------------------------------ */
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: 10px;
+  transition:
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.el-input__wrapper,
+.el-select__wrapper {
+  background-color: #ffffff;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+}
+
+.el-input__inner::placeholder,
+.el-textarea__inner::placeholder {
+  color: var(--el-text-color-placeholder);
+}
+
+.el-date-editor.el-input__wrapper,
+.el-date-editor.el-range-editor.el-input__wrapper {
+  border-radius: 10px;
+}
+
+.el-range-editor.el-input__wrapper {
+  padding: 0 12px;
+}
+
+.el-date-editor .el-range-input {
+  font-size: 13px;
+}
+
+.el-date-editor .el-range-separator {
+  color: var(--c-text-muted);
+  font-size: 12px;
+}
+
+.el-form-item__label {
+  color: var(--c-text-secondary);
+  font-weight: 500;
+}
+
+.el-form-item__error {
+  padding-top: 4px;
+  font-size: 12px;
+}
+
+/* ------------------------------ 浮层 / 菜单 ------------------------------ */
+.el-popper.is-light {
+  border-color: var(--c-border);
+  border-radius: 12px;
+}
+
+.el-select-dropdown__item {
+  border-radius: 8px;
+  margin: 2px 6px;
+  padding: 0 12px;
+}
+
+.el-select-dropdown__item.is-selected {
+  font-weight: 600;
+}
+
+.el-dropdown-menu {
+  padding: 8px;
+  border-radius: 14px;
+}
+
+.el-dropdown-menu__item {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover,
+.el-dropdown-menu__item:not(.is-disabled):focus {
+  background: var(--c-brand-50);
+  color: var(--c-brand-700);
+}
+
+.el-picker-panel {
+  border-radius: 14px;
+}
+
+.el-picker-panel__shortcut {
+  border-radius: 8px;
+}
+
+/* ------------------------------ 消息 / 弹窗 ------------------------------ */
+.el-message {
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px -18px rgba(9, 42, 33, 0.3);
+}
+
+.el-message-box {
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-pop);
+}
+
+.el-message-box__title {
+  color: var(--c-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.el-message-box__message {
+  color: var(--c-text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.el-message-box__btns {
+  padding-top: 8px;
+}
+
+.el-dialog {
+  border-radius: 18px;
+  box-shadow: var(--shadow-pop);
+}
+
+.el-alert {
+  border-radius: 12px;
+}
+
+.el-alert__title {
+  font-weight: 600;
+}
+
+/* ------------------------------ Tag / Badge ------------------------------ */
+.el-tag {
+  font-weight: 500;
+}
+
+.el-badge__content {
+  border: 2px solid #ffffff;
+  font-weight: 600;
+}
+
+/* ------------------------------ Table / Pagination（供后续业务页复用） ------------------------------ */
+.el-table {
+  --el-table-header-bg-color: #f6faf8;
+  --el-table-header-text-color: #53675f;
+  --el-table-border-color: #edf3f0;
+  --el-table-row-hover-bg-color: #f5fbf8;
+  --el-table-text-color: #344b44;
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+.el-table .el-table__cell {
+  padding: 10px 0;
+}
+
+.el-table__inner-wrapper::before {
+  background-color: transparent;
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: transparent;
+  font-weight: 500;
+}
+
+.el-pagination.is-background .el-pager li,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .btn-next {
+  border-radius: 8px;
+}
+
+.el-empty__description p {
+  color: var(--c-text-secondary);
+}
+
+/* ------------------------------ Loading ------------------------------ */
+.el-loading-mask {
+  border-radius: inherit;
+  backdrop-filter: blur(1px);
+}
+
+.el-loading-spinner .path {
+  stroke: var(--c-brand-500);
+}
+
+/* ------------------------------ 移动端侧栏抽屉（AdminLayout） ------------------------------ */
+.nav-drawer-modal .el-drawer__body,
+.nav-drawer .el-drawer__body {
+  padding: 0;
+  overflow: hidden;
+  background: #0a372c;
+}
+
+.nav-drawer-modal .el-drawer,
+.nav-drawer {
+  background: #0a372c;
+}
+
+.nav-drawer-modal .el-drawer__header,
+.nav-drawer .el-drawer__header {
+  display: none;
+}
+
+/* ------------------------------ 响应式细节 ------------------------------ */
+@media (max-width: 720px) {
+  .el-message-box {
+    width: calc(100vw - 32px);
+    max-width: 420px;
+  }
+}
