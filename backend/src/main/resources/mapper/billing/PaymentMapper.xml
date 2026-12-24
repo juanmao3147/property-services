@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.billing.mapper.PaymentMapper">
+
+    <sql id="VoColumns">
+        p.id, p.payment_no, p.bill_id, b.bill_no, b.community_id, c.name AS community_name,
+        p.owner_user_id, u.real_name AS owner_name, b.fee_type, b.period, p.amount,
+        p.pay_method, p.status, p.paid_at, p.remark, p.created_at
+    </sql>
+
+    <sql id="VoFrom">
+        FROM payments p
+        JOIN bills b ON b.id = p.bill_id
+        JOIN communities c ON c.id = b.community_id
+        JOIN users u ON u.id = p.owner_user_id
+        LEFT JOIN rooms r ON r.id = b.room_id
+        LEFT JOIN parking_spaces ps ON ps.id = b.parking_space_id
+    </sql>
+
+    <sql id="PaymentFilters">
+        <where>
+            <if test="q.communityId != null">
+                AND b.community_id = #{q.communityId}
+            </if>
+            <if test="q.feeType != null and q.feeType != ''">
+                AND b.fee_type = #{q.feeType}
+            </if>
+            <if test="q.period != null and q.period != ''">
+                AND b.period = #{q.period}
+            </if>
+            <if test="q.ownerUserId != null">
+                AND p.owner_user_id = #{q.ownerUserId}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (p.payment_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR b.bill_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR r.room_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR ps.space_no LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="com.community.property.billing.dto.PaymentVO">
+        SELECT <include refid="VoColumns"/>
+        <include refid="VoFrom"/>
+        <include refid="PaymentFilters"/>
+        ORDER BY p.paid_at DESC, p.id DESC
+        LIMIT #{q.offset}, #{q.safeSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM payments p
+        JOIN bills b ON b.id = p.bill_id
+        JOIN users u ON u.id = p.owner_user_id
+        LEFT JOIN rooms r ON r.id = b.room_id
+        LEFT JOIN parking_spaces ps ON ps.id = b.parking_space_id
+        <include refid="PaymentFilters"/>
+    </select>
+
+    <select id="selectVoById" resultType="com.community.property.billing.dto.PaymentVO">
+        SELECT <include refid="VoColumns"/>
+        <include refid="VoFrom"/>
+        WHERE p.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.billing.entity.Payment"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO payments (payment_no, bill_id, owner_user_id, amount, pay_method, status,
+                              paid_at, remark, created_at)
+        VALUES (#{paymentNo}, #{billId}, #{ownerUserId}, #{amount}, #{payMethod}, #{status},
+                #{paidAt}, #{remark}, #{createdAt})
+    </insert>
+
+</mapper>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.billing.mapper.BillMapper">
+
+    <resultMap id="BillVOResultMap" type="com.community.property.billing.dto.BillVO" autoMapping="true">
+        <id property="id" column="id"/>
+        <association property="payment" javaType="com.community.property.billing.dto.PaymentVO"
+                     notNullColumn="payment_id" autoMapping="false">
+            <id property="id" column="payment_id"/>
+            <result property="paymentNo" column="payment_no"/>
+            <result property="billId" column="payment_bill_id"/>
+            <result property="ownerUserId" column="payment_owner_user_id"/>
+            <result property="amount" column="payment_amount"/>
+            <result property="payMethod" column="payment_pay_method"/>
+            <result property="status" column="payment_status"/>
+            <result property="paidAt" column="payment_paid_at"/>
+            <result property="remark" column="payment_remark"/>
+            <result property="createdAt" column="payment_created_at"/>
+        </association>
+    </resultMap>
+
+    <sql id="VoColumns">
+        b.id, b.bill_no, b.community_id, c.name AS community_name,
+        b.owner_user_id, u.real_name AS owner_name,
+        b.room_id, bd.name AS building_name, r.room_no,
+        b.parking_space_id, ps.space_no, ps.plate_number,
+        b.fee_type, b.period, b.amount, b.due_date, b.status, b.paid_at, b.description,
+        b.generated_at, b.created_at, b.updated_at,
+        pay.id AS payment_id,
+        pay.payment_no AS payment_no,
+        pay.bill_id AS payment_bill_id,
+        pay.owner_user_id AS payment_owner_user_id,
+        pay.amount AS payment_amount,
+        pay.pay_method AS payment_pay_method,
+        pay.status AS payment_status,
+        pay.paid_at AS payment_paid_at,
+        pay.remark AS payment_remark,
+        pay.created_at AS payment_created_at
+    </sql>
+
+    <sql id="VoFrom">
+        FROM bills b
+        JOIN communities c ON c.id = b.community_id
+        JOIN users u ON u.id = b.owner_user_id
+        LEFT JOIN rooms r ON r.id = b.room_id
+        LEFT JOIN buildings bd ON bd.id = r.building_id
+        LEFT JOIN parking_spaces ps ON ps.id = b.parking_space_id
+        LEFT JOIN payments pay ON pay.bill_id = b.id
+    </sql>
+
+    <sql id="BillFilters">
+        <where>
+            <if test="q.communityId != null">
+                AND b.community_id = #{q.communityId}
+            </if>
+            <if test="q.feeType != null and q.feeType != ''">
+                AND b.fee_type = #{q.feeType}
+            </if>
+            <if test="q.period != null and q.period != ''">
+                AND b.period = #{q.period}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                AND b.status = #{q.status}
+            </if>
+            <if test="q.ownerUserId != null">
+                AND b.owner_user_id = #{q.ownerUserId}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (b.bill_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR r.room_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR ps.space_no LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultMap="BillVOResultMap">
+        SELECT <include refid="VoColumns"/>
+        <include refid="VoFrom"/>
+        <include refid="BillFilters"/>
+        ORDER BY b.created_at DESC, b.id DESC
+        LIMIT #{q.offset}, #{q.safeSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM bills b
+        JOIN users u ON u.id = b.owner_user_id
+        LEFT JOIN rooms r ON r.id = b.room_id
+        LEFT JOIN parking_spaces ps ON ps.id = b.parking_space_id
+        <include refid="BillFilters"/>
+    </select>
+
+    <select id="selectVoById" resultMap="BillVOResultMap">
+        SELECT <include refid="VoColumns"/>
+        <include refid="VoFrom"/>
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="com.community.property.billing.entity.Bill">
+        SELECT id, bill_no, community_id, owner_user_id, room_id, parking_space_id, fee_type, period,
+               amount, due_date, status, paid_at, description, source_key, generated_at,
+               created_at, updated_at
+        FROM bills
+        WHERE id = #{id}
+    </select>
+
+    <update id="markPaid">
+        UPDATE bills
+        SET status = 'PAID', paid_at = #{paidAt}, updated_at = #{paidAt}
+        WHERE id = #{id} AND status IN ('UNPAID', 'OVERDUE')
+    </update>
+
+    <select id="selectPropertyCandidates" resultType="com.community.property.billing.dto.BillCandidate">
+        SELECT 'PROPERTY' AS fee_type,
+               r.community_id,
+               r.owner_user_id,
+               r.id AS room_id,
+               NULL AS parking_space_id,
+               ROUND(r.area * fs.unit_price, 2) AS amount,
+               CONCAT('PROPERTY:', r.id, ':', #{period}) AS source_key,
+               CONCAT('BL', REPLACE(#{period}, '-', ''), 'P', LPAD(r.id, 4, '0')) AS bill_no,
+               CONCAT(#{period}, ' 物业费') AS description,
+               CASE WHEN b.id IS NULL THEN 0 ELSE 1 END AS already_exists
+        FROM rooms r
+        JOIN fee_standards fs ON fs.community_id = r.community_id
+            AND fs.fee_type = 'PROPERTY' AND fs.status = 'ACTIVE'
+        LEFT JOIN bills b ON b.source_key = CONCAT('PROPERTY:', r.id, ':', #{period})
+        WHERE r.owner_user_id IS NOT NULL
+        <if test="communityId != null">
+            AND r.community_id = #{communityId}
+        </if>
+        ORDER BY r.community_id ASC, r.id ASC
+    </select>
+
+    <select id="selectParkingCandidates" resultType="com.community.property.billing.dto.BillCandidate">
+        SELECT 'PARKING' AS fee_type,
+               ps.community_id,
+               ps.owner_user_id,
+               NULL AS room_id,
+               ps.id AS parking_space_id,
+               fs.unit_price AS amount,
+               CONCAT('PARKING:', ps.id, ':', #{period}) AS source_key,
+               CONCAT('BL', REPLACE(#{period}, '-', ''), 'K', LPAD(ps.id, 4, '0')) AS bill_no,
+               CONCAT(#{period}, ' 停车费') AS description,
+               CASE WHEN b.id IS NULL THEN 0 ELSE 1 END AS already_exists
+        FROM parking_spaces ps
+        JOIN fee_standards fs ON fs.community_id = ps.community_id
+            AND fs.fee_type = 'PARKING' AND fs.status = 'ACTIVE'
+        LEFT JOIN bills b ON b.source_key = CONCAT('PARKING:', ps.id, ':', #{period})
+        WHERE ps.owner_user_id IS NOT NULL AND ps.status = 'ACTIVE'
+        <if test="communityId != null">
+            AND ps.community_id = #{communityId}
+        </if>
+        ORDER BY ps.community_id ASC, ps.id ASC
+    </select>
+
+    <insert id="insertIgnore" parameterType="com.community.property.billing.entity.Bill">
+        INSERT IGNORE INTO bills (bill_no, community_id, owner_user_id, room_id, parking_space_id, fee_type,
+                                  period, amount, due_date, status, description, source_key,
+                                  generated_at, created_at, updated_at)
+        VALUES (#{billNo}, #{communityId}, #{ownerUserId}, #{roomId}, #{parkingSpaceId}, #{feeType},
+                #{period}, #{amount}, #{dueDate}, #{status}, #{description}, #{sourceKey},
+                #{generatedAt}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="selectOverdueUnpaid" resultType="com.community.property.billing.entity.Bill">
+        SELECT id, bill_no, community_id, owner_user_id, room_id, parking_space_id, fee_type, period,
+               amount, due_date, status, paid_at, description, source_key, generated_at,
+               created_at, updated_at
+        FROM bills
+        WHERE status = 'UNPAID' AND due_date &lt; CURDATE()
+        ORDER BY id ASC
+    </select>
+
+    <update id="markOverdue">
+        UPDATE bills
+        SET status = 'OVERDUE', updated_at = NOW()
+        WHERE id = #{id} AND status = 'UNPAID' AND due_date &lt; CURDATE()
+    </update>
+
+</mapper>
