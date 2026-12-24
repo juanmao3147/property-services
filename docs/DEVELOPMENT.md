@@ -90,7 +90,7 @@ npm run type-check
 | 日期格式 | `common.config.JacksonConfig` | 全局 `LocalDateTime` → `yyyy-MM-dd HH:mm:ss`，`LocalDate` → `yyyy-MM-dd`，无需手写格式注解 |
 | 测试基类 | `src/test/.../support/IntegrationTestSupport` | `extends IntegrationTestSupport`；`tokenFor("admin")`、`bearer("owner1")`、`mockMvc`、`objectMapper`、`body(result)` |
 | 集成测试配置 | `src/test/resources/application-test.yml` | 读取 `DB_NAME`（默认 `property_services_test`）；Flyway clean+migrate；关闭调度 |
-| 数据库迁移 | `resources/db/migration/V1,V2` | 39 张表/种子；禁止直接改 V1/V2 |
+| 数据库迁移 | `resources/db/migration/V1,V2` | 21 张业务表 + 种子；禁止直接改 V1/V2 |
 | 定时任务开关 | `app.scheduling.enabled` | 测试 profile=false；业务调度器加 `@ConditionalOnProperty(name="app.scheduling.enabled", havingValue="true", matchIfMissing=true)` |
 
 ### 后端编码约定
