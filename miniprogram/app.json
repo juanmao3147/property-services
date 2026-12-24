@@ -1,0 +1,80 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/announcements/list",
+    "pages/announcements/detail",
+    "pages/repairs/list",
+    "pages/repairs/create",
+    "pages/repairs/detail",
+    "pages/appeals/list",
+    "pages/appeals/create",
+    "pages/appeals/detail",
+    "pages/bills/list",
+    "pages/bills/detail",
+    "pages/fund/index",
+    "pages/notifications/index",
+    "pages/profile/index",
+    "pages/about/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0f8a6c",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "邻里家",
+    "backgroundColor": "#f5f7f6",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false,
+    "onReachBottomDistance": 80
+  },
+  "tabBar": {
+    "color": "#7c908a",
+    "selectedColor": "#0f8a6c",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "images/tab/home.png",
+        "selectedIconPath": "images/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/repairs/list",
+        "text": "报修",
+        "iconPath": "images/tab/repair.png",
+        "selectedIconPath": "images/tab/repair-active.png"
+      },
+      {
+        "pagePath": "pages/appeals/list",
+        "text": "诉求",
+        "iconPath": "images/tab/appeal.png",
+        "selectedIconPath": "images/tab/appeal-active.png"
+      },
+      {
+        "pagePath": "pages/bills/list",
+        "text": "费用",
+        "iconPath": "images/tab/bill.png",
+        "selectedIconPath": "images/tab/bill-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "images/tab/mine.png",
+        "selectedIconPath": "images/tab/mine-active.png"
+      }
+    ]
+  },
+  "usingComponents": {
+    "status-tag": "/components/status-tag/status-tag",
+    "empty-state": "/components/empty-state/empty-state",
+    "loading-state": "/components/loading-state/loading-state",
+    "load-more": "/components/load-more/load-more",
+    "timeline": "/components/timeline/timeline",
+    "repair-card": "/components/repair-card/repair-card",
+    "appeal-card": "/components/appeal-card/appeal-card",
+    "bill-card": "/components/bill-card/bill-card"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

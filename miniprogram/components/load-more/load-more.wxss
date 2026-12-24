@@ -1,0 +1,50 @@
+.lm {
+  padding: 26rpx 0 20rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-3, #8b9c96);
+  line-height: 1.5;
+}
+
+.lm__tap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56rpx;
+  padding: 0 28rpx;
+}
+
+.lm__loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56rpx;
+}
+
+.lm__spinner {
+  width: 26rpx;
+  height: 26rpx;
+  margin-right: 12rpx;
+  border: 3rpx solid rgba(15, 138, 108, 0.16);
+  border-top-color: var(--brand, #0f8a6c);
+  border-radius: 50%;
+  animation: lm-spin 0.8s linear infinite;
+}
+
+.lm__error {
+  color: var(--danger, #d64545);
+}
+
+.lm__done {
+  color: #a9b8b3;
+  letter-spacing: 1rpx;
+}
+
+@keyframes lm-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

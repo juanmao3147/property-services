@@ -1,0 +1,9 @@
+<view class="lm">
+  <view wx:if="{{error}}" class="lm__tap lm__error" bindtap="onRetry">加载失败，点击重试</view>
+  <view wx:elif="{{loading}}" class="lm__loading">
+    <view class="lm__spinner"></view>
+    <text>正在加载…</text>
+  </view>
+  <view wx:elif="{{finished}}" class="lm__done">— 已经到底啦 —</view>
+  <view wx:else class="lm__tap" bindtap="onMore">上拉加载更多</view>
+</view>

@@ -1,0 +1,69 @@
+.st {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: #eef3f1;
+  color: #5e716b;
+}
+
+.st__dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.st__text {
+  line-height: 1;
+}
+
+.st--sm {
+  height: 38rpx;
+  padding: 0 13rpx;
+  font-size: 21rpx;
+}
+
+.st--sm .st__dot {
+  width: 6rpx;
+  height: 6rpx;
+  margin-right: 6rpx;
+}
+
+.st--primary {
+  background: #e6f4ef;
+  color: #0b7a5f;
+}
+
+.st--success {
+  background: #e6f5ed;
+  color: #18734c;
+}
+
+.st--warning {
+  background: #fbf1df;
+  color: #a36318;
+}
+
+.st--danger {
+  background: #fdeeee;
+  color: #b83838;
+}
+
+.st--info {
+  background: #eaf2fc;
+  color: #2c65a8;
+}
+
+.st--muted {
+  background: #eef3f1;
+  color: #5e716b;
+}
