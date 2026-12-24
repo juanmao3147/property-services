@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.notification.mapper.NotificationMapper">
+
+    <resultMap id="NotificationMap" type="com.community.property.notification.entity.Notification">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="type" column="type"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="bizType" column="biz_type"/>
+        <result property="bizId" column="biz_id"/>
+        <result property="link" column="link"/>
+        <result property="isRead" column="is_read"/>
+        <result property="readAt" column="read_at"/>
+        <result property="pushStatus" column="push_status"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="NotificationColumns">
+        id, user_id, type, title, content, biz_type, biz_id, link, is_read, read_at, push_status, created_at
+    </sql>
+
+    <insert id="insert" parameterType="com.community.property.notification.entity.Notification"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notifications (user_id, type, title, content, biz_type, biz_id, link, is_read, read_at, push_status, created_at)
+        VALUES (#{userId}, #{type}, #{title}, #{content}, #{bizType}, #{bizId}, #{link}, #{isRead}, #{readAt}, #{pushStatus},
+                COALESCE(#{createdAt}, NOW()))
+    </insert>
+
+    <select id="findById" resultMap="NotificationMap">
+        SELECT <include refid="NotificationColumns"/> FROM notifications WHERE id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="NotificationMap">
+        SELECT <include refid="NotificationColumns"/>
+        FROM notifications
+        WHERE user_id = #{userId}
+        <if test="unreadOnly">
+            AND is_read = 0
+        </if>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM notifications
+        WHERE user_id = #{userId}
+        <if test="unreadOnly">
+            AND is_read = 0
+        </if>
+    </select>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM notifications WHERE user_id = #{userId} AND is_read = 0
+    </select>
+
+    <update id="markRead">
+        UPDATE notifications
+        SET is_read = 1, read_at = #{readAt}
+        WHERE id = #{id} AND user_id = #{userId} AND is_read = 0
+    </update>
+
+    <update id="markAllRead">
+        UPDATE notifications
+        SET is_read = 1, read_at = #{readAt}
+        WHERE user_id = #{userId} AND is_read = 0
+    </update>
+
+    <update id="updatePushStatus">
+        UPDATE notifications SET push_status = #{pushStatus} WHERE id = #{id}
+    </update>
+
+    <select id="findRecipientById" resultType="com.community.property.notification.dto.NotificationRecipient">
+        SELECT id, openid, real_name, nickname
+        FROM users
+        WHERE id = #{userId} AND status = 1
+        LIMIT 1
+    </select>
+
+    <select id="findRecipientsByRoles" resultType="com.community.property.notification.dto.NotificationRecipient">
+        SELECT DISTINCT u.id, u.openid, u.real_name, u.nickname
+        FROM users u
+        JOIN user_roles ur ON ur.user_id = u.id
+        JOIN roles r ON r.id = ur.role_id
+        WHERE u.status = 1
+        AND r.code IN
+        <foreach collection="roles" item="role" open="(" separator="," close=")">
+            #{role}
+        </foreach>
+        <if test="communityId != null">
+            AND (u.community_id = #{communityId} OR u.community_id IS NULL)
+        </if>
+        ORDER BY u.id
+    </select>
+
+</mapper>

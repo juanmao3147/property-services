@@ -1,24 +1,49 @@
-# Compiled class file
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+
+# Git worktrees used by parallel agents
+.worktrees/
+
+# Java / Maven
+backend/target/
 *.class
-
-# Log file
 *.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Node / Vite
+node_modules/
+admin-web/dist/
+admin-web/.vite/
+admin-web/coverage/
+tests/e2e/node_modules/
+tests/e2e/playwright-report/
+tests/e2e/test-results/
+tests/e2e/.auth/
+tests/performance/node_modules/
+tests/performance/results/
+coverage/
+*.tsbuildinfo
+
+# WeChat DevTools local private settings & output
+miniprogram/project.private.config.json
+miniprogram/miniprogram_npm/
+miniprogram/.cache/
+miniprogram/upload/
+
+# Runtime uploads and local logs
+uploads/
+logs/
+*.pid
+.tmp/

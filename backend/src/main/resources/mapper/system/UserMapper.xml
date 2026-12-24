@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.system.mapper.UserMapper">
+
+    <sql id="UserColumns">
+        u.id, u.username, u.password_hash, u.nickname, u.real_name, u.phone, u.email, u.avatar_url,
+        u.openid, u.community_id, c.name AS community_name, u.status, u.last_login_at, u.created_at, u.updated_at
+    </sql>
+
+    <select id="findByUsername" resultType="com.community.property.system.entity.User">
+        SELECT <include refid="UserColumns"/>
+        FROM users u
+        LEFT JOIN communities c ON c.id = u.community_id
+        WHERE u.username = #{username}
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultType="com.community.property.system.entity.User">
+        SELECT <include refid="UserColumns"/>
+        FROM users u
+        LEFT JOIN communities c ON c.id = u.community_id
+        WHERE u.id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="findByOpenid" resultType="com.community.property.system.entity.User">
+        SELECT <include refid="UserColumns"/>
+        FROM users u
+        LEFT JOIN communities c ON c.id = u.community_id
+        WHERE u.openid = #{openid}
+        LIMIT 1
+    </select>
+
+    <select id="findRolesByUserId" resultType="com.community.property.system.entity.Role">
+        SELECT r.id, r.code, r.name, r.description, r.created_at
+        FROM roles r
+        JOIN user_roles ur ON ur.role_id = r.id
+        WHERE ur.user_id = #{userId}
+        ORDER BY r.id
+    </select>
+
+    <select id="findRoleIdByCode" resultType="java.lang.Long">
+        SELECT id FROM roles WHERE code = #{code} LIMIT 1
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM users WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.system.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, password_hash, nickname, real_name, phone, email, avatar_url, openid, community_id, status)
+        VALUES (#{username}, #{passwordHash}, #{nickname}, #{realName}, #{phone}, #{email}, #{avatarUrl}, #{openid}, #{communityId}, #{status})
+    </insert>
+
+    <insert id="insertUserRole">
+        INSERT INTO user_roles (user_id, role_id) VALUES (#{userId}, #{roleId})
+    </insert>
+
+    <update id="updateLastLogin">
+        UPDATE users SET last_login_at = #{loginAt} WHERE id = #{id}
+    </update>
+
+</mapper>

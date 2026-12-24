@@ -1,0 +1,85 @@
+name: PR Gate
+
+# CI 全部通过后，使用 gh CLI 由自动门禁完成代码审批（approve）并 squash 合入 main。
+# 运行前提：仓库 Actions 设置允许 GitHub Actions 创建/审批 PR（can_approve_pull_request_reviews=true）。
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-approve-and-merge:
+    name: Auto approve & merge PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Resolve pull request
+        id: resolve
+        run: |
+          set -euo pipefail
+          PR_JSON=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --state open --json number,isDraft,labels,headRefName,baseRefName,title)
+          if [ "$(printf '%s' "$PR_JSON" | jq 'length')" -ne 1 ]; then
+            echo "No single open PR found for head branch $HEAD_BRANCH; skip."
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PR_NUMBER=$(printf '%s' "$PR_JSON" | jq -r '.[0].number')
+          IS_DRAFT=$(printf '%s' "$PR_JSON" | jq -r '.[0].isDraft')
+          BASE=$(printf '%s' "$PR_JSON" | jq -r '.[0].baseRefName')
+          HAS_SKIP_LABEL=$(printf '%s' "$PR_JSON" | jq -r '[.[0].labels[].name] | index("do-not-merge") != null')
+          case "$HEAD_BRANCH" in
+            feat/*|fix/*|chore/*|docs/*|test/*|refactor/*) BRANCH_OK=true ;;
+            *) BRANCH_OK=false ;;
+          esac
+          if [ "$IS_DRAFT" = "true" ] || [ "$BASE" != "main" ] || [ "$HAS_SKIP_LABEL" = "true" ] || [ "$BRANCH_OK" != "true" ]; then
+            echo "PR #$PR_NUMBER not eligible (draft=$IS_DRAFT base=$BASE skipLabel=$HAS_SKIP_LABEL branch=$HEAD_BRANCH)."
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Resolved PR #$PR_NUMBER ($HEAD_BRANCH -> $BASE)"
+
+      - name: Approve with gh
+        if: steps.resolve.outputs.eligible == 'true'
+        run: |
+          set -euo pipefail
+          gh pr review "${{ steps.resolve.outputs.pr_number }}" --repo "$REPO" --approve \
+            --body "自动门禁：CI 全部通过（commit ${HEAD_SHA}）。使用 gh 完成自动化代码审批。"
+          echo "Approved PR #${{ steps.resolve.outputs.pr_number }} with gh."
+
+      - name: Merge with gh (squash)
+        if: steps.resolve.outputs.eligible == 'true'
+        run: |
+          set -euo pipefail
+          gh pr merge "${{ steps.resolve.outputs.pr_number }}" --repo "$REPO" --squash --delete-branch \
+            --match-head-commit "$HEAD_SHA" \
+            --subject "merge: PR #${{ steps.resolve.outputs.pr_number }} ${HEAD_BRANCH}" \
+            --body "自动门禁：CI 通过并经 gh approve 后自动合并。"
+          echo "Merged PR #${{ steps.resolve.outputs.pr_number }}."
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### PR Gate"
+            if [ "${{ steps.resolve.outputs.eligible }}" = "true" ]; then
+              echo "- PR #${{ steps.resolve.outputs.pr_number }}（${HEAD_BRANCH}）CI 通过，已使用 gh 自动审批并尝试 squash 合并。"
+            else
+              echo "- 本次 workflow_run 无需自动审批（非 PR 或不符合自动合并条件）。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
