@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.fund.mapper.FundBuildingMapper">
+
+    <select id="findBuildingById" resultType="com.community.property.fund.dto.BuildingRef">
+        SELECT b.id AS id,
+               b.community_id AS community_id,
+               c.name AS community_name,
+               b.name AS building_name
+        FROM buildings b
+        JOIN communities c ON c.id = b.community_id
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="selectBuildingFundRows" resultType="com.community.property.fund.dto.FundBuildingRow">
+        SELECT b.id AS building_id,
+               b.name AS building_name,
+               b.community_id AS community_id,
+               c.name AS community_name,
+               COALESCE(d.total_amount, 0.00) AS flow_deposit_total,
+               COALESCE(d.record_count, 0) AS deposit_count,
+               COALESCE(e.total_amount, 0.00) AS flow_expenditure_total,
+               COALESCE(e.record_count, 0) AS expenditure_count,
+               COALESCE(a.balance, 0.00) AS ledger_balance,
+               a.updated_at AS updated_at
+        FROM buildings b
+        JOIN communities c ON c.id = b.community_id
+        LEFT JOIN fund_accounts a ON a.building_id = b.id
+        LEFT JOIN (
+            SELECT building_id, SUM(amount) AS total_amount, COUNT(*) AS record_count
+            FROM fund_deposits
+            GROUP BY building_id
+        ) d ON d.building_id = b.id
+        LEFT JOIN (
+            SELECT building_id, SUM(amount) AS total_amount, COUNT(*) AS record_count
+            FROM fund_expenditures
+            GROUP BY building_id
+        ) e ON e.building_id = b.id
+        <where>
+            <if test="communityId != null">
+                AND b.community_id = #{communityId}
+            </if>
+            <if test="buildingId != null">
+                AND b.id = #{buildingId}
+            </if>
+        </where>
+        ORDER BY b.community_id ASC, b.id ASC
+    </select>
+
+</mapper>

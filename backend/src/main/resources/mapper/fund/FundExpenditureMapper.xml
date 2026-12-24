@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.fund.mapper.FundExpenditureMapper">
+
+    <sql id="ExpenditureVoColumns">
+        e.id,
+        e.community_id,
+        c.name AS community_name,
+        e.building_id,
+        b.name AS building_name,
+        e.project_name,
+        e.amount,
+        e.expense_date,
+        e.supplier,
+        e.description,
+        e.voucher_no,
+        u.real_name AS created_by_name,
+        e.created_at
+    </sql>
+
+    <sql id="ExpenditureJoins">
+        FROM fund_expenditures e
+        JOIN communities c ON c.id = e.community_id
+        JOIN buildings b ON b.id = e.building_id
+        LEFT JOIN users u ON u.id = e.created_by
+    </sql>
+
+    <sql id="ExpenditureFilters">
+        <if test="communityId != null">
+            AND e.community_id = #{communityId}
+        </if>
+        <if test="buildingId != null">
+            AND e.building_id = #{buildingId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                e.project_name LIKE CONCAT('%', #{keyword}, '%')
+                OR e.supplier LIKE CONCAT('%', #{keyword}, '%')
+                OR e.voucher_no LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="com.community.property.fund.entity.FundExpenditure"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fund_expenditures
+            (community_id, building_id, project_name, amount, expense_date,
+             supplier, description, voucher_no, created_by, created_at)
+        VALUES
+            (#{communityId}, #{buildingId}, #{projectName}, #{amount}, #{expenseDate},
+             #{supplier}, #{description}, #{voucherNo}, #{createdBy}, COALESCE(#{createdAt}, NOW()))
+    </insert>
+
+    <select id="findById" resultType="com.community.property.fund.vo.FundExpenditureVO">
+        SELECT <include refid="ExpenditureVoColumns"/>
+        <include refid="ExpenditureJoins"/>
+        WHERE e.id = #{id}
+    </select>
+
+    <select id="selectPage" resultType="com.community.property.fund.vo.FundExpenditureVO">
+        SELECT <include refid="ExpenditureVoColumns"/>
+        <include refid="ExpenditureJoins"/>
+        <where>
+            <include refid="ExpenditureFilters"/>
+        </where>
+        ORDER BY e.expense_date DESC, e.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM fund_expenditures e
+        <where>
+            <include refid="ExpenditureFilters"/>
+        </where>
+    </select>
+
+    <select id="selectPublicList" resultType="com.community.property.fund.vo.FundExpenditureVO">
+        SELECT <include refid="ExpenditureVoColumns"/>
+        <include refid="ExpenditureJoins"/>
+        <where>
+            <if test="communityId != null">
+                AND e.community_id = #{communityId}
+            </if>
+            <if test="buildingId != null">
+                AND e.building_id = #{buildingId}
+            </if>
+        </where>
+        ORDER BY e.expense_date DESC, e.id DESC
+    </select>
+
+</mapper>
