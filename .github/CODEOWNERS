@@ -1,0 +1,10 @@
+# 默认由项目维护者负责审查与合并（PR 自动门禁在 CI 通过后完成审批）
+* @juanmao3147
+
+# 基础平台、契约与流水线需重点审查
+/backend/src/main/java/com/community/property/common/ @juanmao3147
+/backend/src/main/java/com/community/property/security/ @juanmao3147
+/backend/src/main/java/com/community/property/audit/ @juanmao3147
+/backend/src/main/resources/db/migration/ @juanmao3147
+/.github/workflows/ @juanmao3147
+/docs/API.md @juanmao3147
