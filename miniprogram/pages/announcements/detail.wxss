@@ -1,0 +1,72 @@
+.ann-detail {
+  padding-top: 20rpx;
+}
+
+.error-card {
+  padding: 0 0 20rpx;
+}
+
+.error-back {
+  padding: 0 0 20rpx;
+  text-align: center;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #0f8a6c;
+}
+
+.ann-hero {
+  padding: 32rpx 30rpx 28rpx;
+  margin-bottom: 22rpx;
+}
+
+.ann-hero__title {
+  margin-top: 16rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.46;
+  color: #1b2b26;
+  word-break: break-all;
+  letter-spacing: 0.3rpx;
+}
+
+.ann-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  color: #8b9c96;
+  line-height: 1.5;
+}
+
+.ann-hero__dot {
+  margin: 0 10rpx;
+  color: #c2cfca;
+}
+
+.ann-hero__meta--views {
+  margin-top: 6rpx;
+}
+
+.ann-content {
+  padding: 34rpx 30rpx 38rpx;
+  margin-bottom: 22rpx;
+}
+
+.ann-content__text {
+  display: block;
+  font-size: 30rpx;
+  line-height: 1.92;
+  color: #2b3c36;
+  letter-spacing: 0.3rpx;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ann-foot {
+  padding: 18rpx 0 8rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #a9b8b3;
+  letter-spacing: 0.5rpx;
+}

@@ -1,0 +1,149 @@
+<view class="page create-page">
+  <block wx:if="{{blocked}}">
+    <empty-state
+      icon="🔒"
+      title="仅业主可提交报修"
+      desc="物业工作人员可在报修列表中接单并处理工单；其他管理功能请前往管理端 Web 工作台。"
+      action="返回上一页"
+      bind:action="goBack"
+    />
+  </block>
+
+  <block wx:else>
+    <view class="create-tip">
+      <text class="create-tip__icon">💡</text>
+      <text class="create-tip__text">请尽量描述清楚故障位置与现象，方便维修师傅一次上门解决。</text>
+    </view>
+
+    <loading-state wx:if="{{loadingRooms}}" text="正在加载我的房屋…" />
+
+    <view wx:elif="{{roomsError}}" class="card error-card">
+      <empty-state
+        icon="😥"
+        title="房屋信息加载失败"
+        desc="无法获取您的房屋信息，请检查网络后重试"
+        action="重新加载"
+        bind:action="onRetryRooms"
+      />
+    </view>
+
+    <block wx:elif="{{!rooms.length}}">
+      <empty-state
+        icon="🏠"
+        title="暂无可报修的房屋"
+        desc="当前账号还没有绑定房屋，请联系物业在管理端完成房屋绑定后再提交报修。"
+        action="返回报修列表"
+        bind:action="goBack"
+      />
+    </block>
+
+    <block wx:else>
+      <view class="form-card">
+        <view class="form-item">
+          <view class="form-label">报修房屋<text class="form-label__req">*</text></view>
+          <picker mode="selector" range="{{roomOptions}}" value="{{roomIndex}}" bindchange="onRoomChange">
+            <view class="form-picker">
+              <text class="form-picker__text ellipsis">{{roomOptions[roomIndex]}}</text>
+              <text class="form-picker__arrow">选择 ›</text>
+            </view>
+          </picker>
+          <view class="form-hint">仅可选择本人名下的房屋</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">报修分类<text class="form-label__req">*</text></view>
+          <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+            <view class="form-picker {{category ? '' : 'form-picker--placeholder'}}">
+              <text class="form-picker__text ellipsis">{{category || '请选择报修分类'}}</text>
+              <text class="form-picker__arrow">选择 ›</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">紧急程度<text class="form-label__req">*</text></view>
+          <view class="choice-row">
+            <view
+              class="choice {{urgency === item.value ? 'choice--active' : ''}} {{item.value === 'URGENT' ? 'choice--urgent' : ''}}"
+              wx:for="{{urgencyOptions}}"
+              wx:key="value"
+              data-value="{{item.value}}"
+              bindtap="onUrgencyTap"
+            >
+              <text class="choice__label">{{item.label}}</text>
+              <text class="choice__desc">{{item.desc}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">报修标题<text class="form-label__req">*</text></view>
+          <input
+            class="form-input"
+            placeholder="例如：厨房水龙头漏水"
+            placeholder-class="input-placeholder"
+            maxlength="40"
+            value="{{title}}"
+            data-field="title"
+            bindinput="onFieldInput"
+          />
+          <view class="form-hint">一句话概括问题，2–40 个字</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">问题描述<text class="form-label__req">*</text></view>
+          <textarea
+            class="form-textarea"
+            placeholder="请描述故障位置、现象和出现时间，例如：厨房洗菜盆下方水龙头接口持续滴水…"
+            placeholder-class="input-placeholder"
+            maxlength="500"
+            value="{{description}}"
+            data-field="description"
+            bindinput="onFieldInput"
+            auto-height="{{true}}"
+          ></textarea>
+          <view class="textarea-count">{{descLength}}/500</view>
+        </view>
+      </view>
+
+      <view class="form-card">
+        <view class="form-item">
+          <view class="form-label">联系人<text class="form-label__req">*</text></view>
+          <input
+            class="form-input"
+            placeholder="请填写联系人姓名"
+            placeholder-class="input-placeholder"
+            maxlength="20"
+            value="{{contactName}}"
+            data-field="contactName"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="form-item">
+          <view class="form-label">联系电话<text class="form-label__req">*</text></view>
+          <input
+            class="form-input"
+            type="number"
+            placeholder="请填写 11 位手机号"
+            placeholder-class="input-placeholder"
+            maxlength="11"
+            value="{{contactPhone}}"
+            data-field="contactPhone"
+            bindinput="onFieldInput"
+          />
+          <view class="form-hint">已默认填充当前账号手机号，可修改为其他联系人</view>
+        </view>
+      </view>
+
+      <view class="submit-area">
+        <button
+          class="btn btn--primary btn--block"
+          loading="{{submitting}}"
+          disabled="{{submitting}}"
+          bindtap="onSubmit"
+        >{{submitting ? '正在提交…' : '提交报修'}}</button>
+        <view class="submit-hint">提交后物业会尽快受理，可在「报修」中查看处理进度</view>
+      </view>
+    </block>
+  </block>
+</view>

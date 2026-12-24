@@ -8,7 +8,7 @@ on:
     types: [completed]
 
 permissions:
-  actions: read
+  actions: write
   contents: write
   pull-requests: write
 
@@ -66,11 +66,20 @@ jobs:
         if: steps.resolve.outputs.eligible == 'true'
         run: |
           set -euo pipefail
+          # 不覆盖 --subject/--body：squash 提交标题沿用 PR 标题（Conventional Commits），
+          # 正文沿用 PR 描述，保持 main 提交历史规范可读。
           gh pr merge "${{ steps.resolve.outputs.pr_number }}" --repo "$REPO" --squash --delete-branch \
-            --match-head-commit "$HEAD_SHA" \
-            --subject "merge: PR #${{ steps.resolve.outputs.pr_number }} ${HEAD_BRANCH}" \
-            --body "自动门禁：CI 通过并经 gh approve 后自动合并。"
+            --match-head-commit "$HEAD_SHA"
           echo "Merged PR #${{ steps.resolve.outputs.pr_number }}."
+
+      - name: Trigger CD workflow
+        if: steps.resolve.outputs.eligible == 'true'
+        run: |
+          set -euo pipefail
+          # GITHUB_TOKEN 合并 main 产生的 push 事件不会自动触发其他 workflow；
+          # 通过 workflow_dispatch 显式触发 CD（workflow_dispatch 不受该限制）。
+          gh workflow run cd.yml --repo "$REPO" --ref main
+          echo "Triggered CD workflow on main."
 
       - name: Summary
         if: always()

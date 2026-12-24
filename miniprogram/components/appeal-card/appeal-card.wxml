@@ -1,0 +1,26 @@
+<navigator class="ac" url="/pages/appeals/detail?id={{item.id}}" hover-class="ac--hover">
+  <view class="ac__top">
+    <view class="ac__tags">
+      <view class="ac__tag">
+        <status-tag text="{{item.typeText}}" tone="{{item.typeTone}}" size="sm" />
+      </view>
+      <view class="ac__tag">
+        <status-tag text="{{item.statusText}}" tone="{{item.statusTone}}" size="sm" />
+      </view>
+      <view class="ac__tag" wx:if="{{item.superviseCount > 0}}">
+        <status-tag text="{{item.superviseLabel}}" tone="warning" size="sm" />
+      </view>
+    </view>
+    <text class="ac__time">{{item.createdText}}</text>
+  </view>
+  <view class="ac__title">{{item.title}}</view>
+  <view class="ac__meta">
+    <text class="ac__meta-item">🏷 {{item.category}}</text>
+    <text class="ac__meta-item">🏠 {{item.roomText}}</text>
+    <text class="ac__meta-item" wx:if="{{staff && item.ownerName}}">👤 业主 {{item.ownerName}}</text>
+  </view>
+  <view class="ac__foot">
+    <text class="ac__no">{{item.appealNo}}</text>
+    <text class="ac__link">查看详情 ›</text>
+  </view>
+</navigator>

@@ -1,0 +1,244 @@
+.detail-page {
+  padding-top: 20rpx;
+}
+
+/* ---------------- 顶部金额 ---------------- */
+
+.bill-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  padding: 30rpx 32rpx 26rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(150deg, #ffffff 0%, #f2fbf8 100%);
+  border: 1rpx solid #e4f2ed;
+  box-shadow: 0 12rpx 34rpx rgba(16, 72, 58, 0.07);
+}
+
+.bill-hero--overdue {
+  background: linear-gradient(150deg, #ffffff 0%, #fff7f2 100%);
+  border-color: #f7e3d6;
+}
+
+.bill-hero--paid {
+  background: linear-gradient(150deg, #ffffff 0%, #f2faf5 100%);
+  border-color: #dcf0e5;
+}
+
+.bill-hero__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bill-hero__type {
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #4a5f58;
+}
+
+.bill-hero__emoji {
+  margin-right: 8rpx;
+  font-size: 30rpx;
+}
+
+.bill-hero__amount {
+  margin-top: 14rpx;
+  font-size: 74rpx;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -1rpx;
+  color: #1b2b26;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-hero__yen {
+  margin-right: 6rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #4a5f58;
+}
+
+.bill-hero__due {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: #5b6e68;
+  line-height: 1.5;
+}
+
+.bill-hero__tip {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx dashed #dcebe5;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #7a8c86;
+}
+
+.bill-amount {
+  color: #0a6b53;
+  font-size: 30rpx;
+}
+
+/* ---------------- 支付记录 ---------------- */
+
+.pay-record__banner {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 18rpx;
+  background: #eff9f4;
+  border: 1rpx solid #d6eee4;
+}
+
+.pay-record__check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38rpx;
+  height: 38rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: #1f8a5b;
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pay-record__status {
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1c6d4f;
+}
+
+.pay-record__amount {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1c6d4f;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 缴费说明 ---------------- */
+
+.pay-tip {
+  background: #f8fbfa;
+  box-shadow: none;
+  border: 1rpx solid #edf4f1;
+}
+
+.pay-tip__line {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #5b6e68;
+}
+
+/* ---------------- 缴费弹层 ---------------- */
+
+.pay-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 18rpx;
+  background: #f3faf7;
+  border: 1rpx solid #e3f2ec;
+}
+
+.pay-amount__label {
+  font-size: 26rpx;
+  color: #556a63;
+}
+
+.pay-amount__value {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #0a6b53;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-methods {
+  margin-bottom: 10rpx;
+}
+
+.pay-method {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  background: #f8fbfa;
+  border: 2rpx solid #edf4f1;
+}
+
+.pay-method--active {
+  background: #eff9f5;
+  border-color: #0f8a6c;
+}
+
+.pay-method__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 16rpx;
+  border-radius: 18rpx;
+  background: #ffffff;
+  font-size: 32rpx;
+  line-height: 1;
+  box-shadow: 0 4rpx 12rpx rgba(16, 72, 58, 0.06);
+}
+
+.pay-method__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pay-method__label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1b2b26;
+  line-height: 1.4;
+}
+
+.pay-method__desc {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: #8b9c96;
+  line-height: 1.4;
+}
+
+.pay-method__radio {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38rpx;
+  height: 38rpx;
+  margin-left: 12rpx;
+  border-radius: 50%;
+  border: 2rpx solid #cbd9d4;
+  background: #ffffff;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pay-method--active .pay-method__radio {
+  background: #0f8a6c;
+  border-color: #0f8a6c;
+}
+
+.pay-remark-label {
+  margin-top: 8rpx;
+}

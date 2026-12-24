@@ -1,0 +1,204 @@
+<view class="page page--flush home">
+  <view class="hero">
+    <view class="hero__orb hero__orb--1"></view>
+    <view class="hero__orb hero__orb--2"></view>
+    <view class="hero__top">
+      <view class="hero__left">
+        <view class="hero__greet">{{greeting}}，{{displayName}} 👋</view>
+        <view class="hero__community">🏡 {{communityName}}</view>
+      </view>
+      <view class="hero__avatar" bindtap="goProfile">
+        <image wx:if="{{avatarUrl}}" class="hero__avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <text wx:else>{{avatarText}}</text>
+      </view>
+    </view>
+    <view class="hero__role">
+      <text class="hero__role-tag">{{roleLabel}}</text>
+      <text class="hero__tip">{{heroTip}}</text>
+    </view>
+  </view>
+
+  <view class="home__body">
+    <view class="partial" wx:if="{{partialError}}" bindtap="onRetry">⚠️ 部分数据加载失败，点击重试</view>
+
+    <block wx:if="{{loading && !loaded}}">
+      <view class="skeleton-card">
+        <view class="skeleton skeleton-line skeleton-line--short"></view>
+        <view class="skeleton skeleton-line skeleton-line--title"></view>
+        <view class="skeleton skeleton-line"></view>
+      </view>
+      <view class="skeleton-card">
+        <view class="skeleton skeleton-line skeleton-line--short"></view>
+        <view class="skeleton skeleton-line skeleton-line--title"></view>
+        <view class="skeleton skeleton-line"></view>
+      </view>
+      <view class="skeleton-card">
+        <view class="skeleton skeleton-line skeleton-line--short"></view>
+        <view class="skeleton skeleton-line skeleton-line--title"></view>
+        <view class="skeleton skeleton-line"></view>
+      </view>
+    </block>
+
+    <block wx:elif="{{loadError}}">
+      <view class="card home-error">
+        <view class="home-error__icon">😥</view>
+        <view class="home-error__title">首页数据加载失败</view>
+        <view class="home-error__desc">请检查网络连接或后端服务，稍后重试；也可以下拉页面刷新。</view>
+        <button class="btn btn--primary btn--sm home-error__btn" bindtap="onRetry">重新加载</button>
+      </view>
+    </block>
+
+    <block wx:else>
+      <!-- 业主：费用概览 + 报修待办 -->
+      <block wx:if="{{!isStaff}}">
+        <view class="bill-insight" bindtap="goBills" hover-class="bill-insight--hover">
+          <view class="bill-insight__head">
+            <view class="bill-insight__label"><view class="bill-insight__dot"></view><text>待缴账单</text></view>
+            <text class="bill-insight__more">去缴费 ›</text>
+          </view>
+          <view class="bill-insight__amount">
+            <text class="bill-insight__yen">¥</text>{{ownerStats.unpaidAmountText}}
+          </view>
+          <view class="bill-insight__meta">
+            <text>{{ownerStats.unpaidCount}} 笔待缴</text>
+            <text class="bill-insight__sep">·</text>
+            <text class="{{ownerStats.overdueCount > 0 ? 'bill-insight__overdue' : ''}}">{{ownerStats.overdueHint}}</text>
+          </view>
+        </view>
+
+        <view class="stat-grid">
+          <view class="stat-card" bindtap="goOngoingRepairs" hover-class="stat-card--hover">
+            <view class="stat-card__icon stat-card__icon--mint">🔧</view>
+            <view class="stat-card__body">
+              <view class="stat-card__label">进行中报修</view>
+              <view class="stat-card__num">{{ownerStats.ongoingRepairCount}}<text class="stat-card__unit">单</text></view>
+            </view>
+          </view>
+          <view class="stat-card" bindtap="goPendingConfirmRepairs" hover-class="stat-card--hover">
+            <view class="stat-card__icon stat-card__icon--amber">📝</view>
+            <view class="stat-card__body">
+              <view class="stat-card__label">待确认工单</view>
+              <view class="stat-card__num">{{ownerStats.pendingConfirmCount}}<text class="stat-card__unit">单</text></view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <!-- 工作人员：移动工作台数据 -->
+        <view class="alert alert--danger staff-alert" wx:if="{{staffStats.overdueCount > 0}}" bindtap="goOverdueRepairs">
+          <text class="alert__icon">⏰</text>
+          <text class="flex-1">有 {{staffStats.overdueCount}} 张报修工单已超时，请优先处理</text>
+          <text class="staff-alert__arrow">›</text>
+        </view>
+        <view class="stat-grid stat-grid--staff">
+          <view class="stat-card stat-card--staff" bindtap="goPendingRepairs" hover-class="stat-card--hover">
+            <view class="stat-card__label">待受理报修</view>
+            <view class="stat-card__num stat-card__num--warn">{{staffStats.pendingCount}}</view>
+            <view class="stat-card__sub">待接单派工 ›</view>
+          </view>
+          <view class="stat-card stat-card--staff" bindtap="goProcessingRepairs" hover-class="stat-card--hover">
+            <view class="stat-card__label">处理中工单</view>
+            <view class="stat-card__num">{{staffStats.processingCount}}</view>
+            <view class="stat-card__sub">查看全部工单并处理 ›</view>
+          </view>
+          <view class="stat-card stat-card--staff" bindtap="goOverdueRepairs" hover-class="stat-card--hover">
+            <view class="stat-card__label">超时提醒</view>
+            <view class="stat-card__num stat-card__num--danger">{{staffStats.overdueCount}}</view>
+            <view class="stat-card__sub">点击查看超时工单 ›</view>
+          </view>
+          <view class="stat-card stat-card--staff" bindtap="goPendingAppeals" hover-class="stat-card--hover">
+            <view class="stat-card__label">待受理诉求</view>
+            <view class="stat-card__num stat-card__num--warn">{{staffStats.pendingAppealCount}}</view>
+            <view class="stat-card__sub">业主诉求与投诉 ›</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 快捷入口 -->
+      <view class="card quick-card">
+        <view class="quick-grid">
+          <view
+            class="quick"
+            wx:for="{{quickEntries}}"
+            wx:key="key"
+            data-url="{{item.url}}"
+            bindtap="onQuickTap"
+            hover-class="quick--hover"
+          >
+            <view class="quick__icon quick__icon--{{item.tone}}">
+              <text>{{item.emoji}}</text>
+              <view class="quick__badge" wx:if="{{item.badgeText}}">{{item.badgeText}}</view>
+            </view>
+            <text class="quick__label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 最近公告 -->
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">📢 最近公告</text>
+          <text class="section-more" bindtap="goAnnouncements">全部公告 ›</text>
+        </view>
+        <view class="card ann-card" wx:if="{{announcements.length}}">
+          <navigator
+            class="ann-item"
+            wx:for="{{announcements}}"
+            wx:key="id"
+            url="/pages/announcements/detail?id={{item.id}}"
+            hover-class="ann-item--hover"
+          >
+            <view class="ann-item__head">
+              <view class="tag-group">
+                <view class="tag-item" wx:if="{{item.isPinned}}">
+                  <status-tag text="置顶" tone="warning" size="sm" />
+                </view>
+                <view class="tag-item">
+                  <status-tag text="{{item.categoryText}}" tone="{{item.categoryTone}}" size="sm" />
+                </view>
+              </view>
+              <text class="ann-item__date">{{item.shortDate}}</text>
+            </view>
+            <view class="ann-item__title">{{item.title}}</view>
+            <view class="ann-item__meta">{{item.publisherName || '物业服务中心'}} · {{item.viewCount}} 次浏览</view>
+          </navigator>
+        </view>
+        <view wx:else>
+          <empty-state icon="📢" title="暂无公告" desc="物业发布公告后会显示在这里" />
+        </view>
+      </view>
+
+      <!-- 报修动态 -->
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">{{isStaff ? '🔧 待处理工单' : '🔧 我的报修'}}</text>
+          <text class="section-more" bindtap="goRepairs">全部报修 ›</text>
+        </view>
+        <block wx:if="{{repairs.length}}">
+          <repair-card wx:for="{{repairs}}" wx:key="id" item="{{item}}" staff="{{isStaff}}" />
+        </block>
+        <view wx:else>
+          <empty-state
+            icon="🔧"
+            title="{{isStaff ? '暂无待处理工单' : '暂无进行中的报修'}}"
+            desc="{{isStaff ? '当前没有需要处理的报修工单，可稍后刷新查看' : '遇到设施故障？提交报修，物业会尽快响应'}}"
+            action="{{isStaff ? '查看全部工单' : '我要报修'}}"
+            bind:action="onEmptyRepairAction"
+          />
+        </view>
+      </view>
+
+      <!-- 工作人员提示：管理端专属能力 -->
+      <view class="card staff-tip" wx:if="{{isStaff}}">
+        <view class="staff-tip__head">
+          <text class="staff-tip__icon">💼</text>
+          <text class="staff-tip__title">移动工作台</text>
+        </view>
+        <view class="staff-tip__text">在移动端可处理报修工单与业主诉求。公告发布、收费标准、账单生成、用户与楼栋管理请前往管理端 Web 工作台。</view>
+      </view>
+
+      <view class="home__foot">邻里家 · 让社区服务更简单</view>
+    </block>
+  </view>
+</view>

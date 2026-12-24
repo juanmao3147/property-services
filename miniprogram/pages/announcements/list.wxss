@@ -1,0 +1,77 @@
+.ann-page {
+  padding-top: 12rpx;
+}
+
+.error-card {
+  padding: 0;
+}
+
+.ann-list {
+  margin-top: 6rpx;
+}
+
+.ann-card {
+  display: block;
+  margin-bottom: 20rpx;
+  padding: 26rpx 28rpx 22rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 28rpx rgba(16, 72, 58, 0.06);
+  color: #1b2b26;
+}
+
+.ann-card--hover {
+  background: #fbfdfc;
+}
+
+.ann-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+}
+
+.ann-card__date {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  color: #8b9c96;
+}
+
+.ann-card__title {
+  margin-top: 6rpx;
+  font-size: 31rpx;
+  font-weight: 600;
+  line-height: 1.48;
+  color: #1b2b26;
+  word-break: break-all;
+}
+
+.ann-card__summary {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  line-height: 1.65;
+  color: #556a63;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-all;
+}
+
+.ann-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f5f3;
+  font-size: 22rpx;
+  color: #8b9c96;
+  line-height: 1.5;
+}
+
+.ann-card__views {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}

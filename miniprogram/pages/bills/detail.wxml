@@ -1,0 +1,193 @@
+<view class="page detail-page {{bill && bill.canPay ? 'page--bar' : ''}}">
+  <loading-state wx:if="{{loading}}" text="正在加载账单详情…" />
+
+  <block wx:elif="{{error}}">
+    <view class="card error-card">
+      <empty-state
+        icon="😥"
+        title="账单加载失败"
+        desc="{{errorMessage}}"
+        action="重新加载"
+        bind:action="onRetry"
+      />
+      <view class="error-back" bindtap="onBack">返回费用中心</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 顶部金额 -->
+    <view class="bill-hero {{bill.status === 'PAID' ? 'bill-hero--paid' : bill.status === 'OVERDUE' ? 'bill-hero--overdue' : ''}}">
+      <view class="bill-hero__head">
+        <view class="bill-hero__type">
+          <text class="bill-hero__emoji">{{bill.isProperty ? '🏠' : '🚗'}}</text>
+          <text>{{bill.feeTypeText}} · {{bill.period}} 账期</text>
+        </view>
+        <status-tag text="{{bill.statusText}}" tone="{{bill.statusTone}}" />
+      </view>
+      <view class="bill-hero__amount">
+        <text class="bill-hero__yen">¥</text>{{bill.amountText}}
+      </view>
+      <view class="bill-hero__due">
+        <text wx:if="{{bill.status === 'PAID'}}">✅ 已于 {{bill.paidAtText}} 缴清</text>
+        <text wx:elif="{{bill.status === 'OVERDUE'}}">⚠️ 已逾期 · 到期日 {{bill.dueDateText}}</text>
+        <text wx:else>🗓 请于 {{bill.dueDateText}} 前缴纳</text>
+      </view>
+      <view class="bill-hero__tip">💡 {{statusTip}}</view>
+    </view>
+
+    <view class="alert alert--danger" wx:if="{{bill.isOverdue}}">
+      <text class="alert__icon">⏰</text>
+      <text class="flex-1">该账单已逾期，请尽快补缴，以免影响物业服务与个人信用记录。</text>
+    </view>
+
+    <!-- 费用明细 -->
+    <view class="card">
+      <view class="card-title">费用明细</view>
+      <view class="info-row">
+        <text class="info-label">账单编号</text>
+        <text class="info-value">{{bill.billNo}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">费用类型</text>
+        <text class="info-value">{{bill.feeTypeText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">账期</text>
+        <text class="info-value">{{bill.period}}</text>
+      </view>
+      <view class="info-row" wx:if="{{bill.isProperty}}">
+        <text class="info-label">房屋</text>
+        <text class="info-value info-value--strong">{{bill.targetText}}</text>
+      </view>
+      <view class="info-row" wx:else>
+        <text class="info-label">车位</text>
+        <text class="info-value info-value--strong">{{bill.targetText}}<text class="muted" wx:if="{{bill.plateText}}"> · {{bill.plateText}}</text></text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">所属小区</text>
+        <text class="info-value">{{bill.communityName}}</text>
+      </view>
+      <view class="info-row" wx:if="{{isStaff}}">
+        <text class="info-label">业主</text>
+        <text class="info-value">{{bill.ownerName}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">到期日</text>
+        <text class="info-value">{{bill.dueDateText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">应缴金额</text>
+        <text class="info-value info-value--strong bill-amount">¥{{bill.amountText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">费用说明</text>
+        <text class="info-value">{{bill.description || '—'}}</text>
+      </view>
+      <view class="info-row" wx:if="{{bill.generatedAtText}}">
+        <text class="info-label">生成时间</text>
+        <text class="info-value">{{bill.generatedAtText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{bill.paidAtText}}">
+        <text class="info-label">缴费时间</text>
+        <text class="info-value">{{bill.paidAtText}}</text>
+      </view>
+    </view>
+
+    <!-- 支付记录 -->
+    <view class="card pay-record" wx:if="{{bill.payment}}">
+      <view class="card-title">支付记录</view>
+      <view class="pay-record__banner">
+        <text class="pay-record__check">✓</text>
+        <text class="pay-record__status">{{bill.payment.statusText}}</text>
+        <text class="pay-record__amount">¥{{bill.payment.amountText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付方式</text>
+        <text class="info-value">{{bill.payment.payMethodText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付时间</text>
+        <text class="info-value">{{bill.payment.paidAtText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付流水</text>
+        <text class="info-value">{{bill.payment.paymentNo}}</text>
+      </view>
+      <view class="info-row" wx:if="{{bill.payment.remark}}">
+        <text class="info-label">备注</text>
+        <text class="info-value">{{bill.payment.remark}}</text>
+      </view>
+    </view>
+
+    <view class="alert alert--success" wx:if="{{bill.isPaid && !bill.payment}}">
+      <text class="alert__icon">✅</text>
+      <text class="flex-1">该账单已缴清。支付记录暂未返回，可稍后刷新查看。</text>
+    </view>
+
+    <!-- 缴费说明 -->
+    <view class="card pay-tip" wx:if="{{bill.canPay}}">
+      <view class="card-title">缴费说明</view>
+      <view class="pay-tip__line">• {{isStaff ? '登记缴费适用于线下已收款的场景，登记后账单立即变为已缴清。' : '支持微信支付 / 支付宝 / 银行卡三种方式（演示环境为模拟支付，不产生真实扣款）。'}}</view>
+      <view class="pay-tip__line">• 缴费成功后可在本页查看支付方式、支付时间与流水号。</view>
+      <view class="pay-tip__line" wx:if="{{bill.isOverdue}}">• 当前账单已逾期，请尽快补缴，以免影响后续服务。</view>
+    </view>
+  </block>
+
+  <!-- 吸底缴费按钮 -->
+  <view class="action-bar" wx:if="{{bill && bill.canPay}}">
+    <button class="btn btn--primary btn--flex" loading="{{paying}}" disabled="{{paying}}" bindtap="onPayTap">
+      {{isStaff ? '登记缴费（代业主）' : '立即缴费'}} · ¥{{bill.amountText}}
+    </button>
+  </view>
+
+  <!-- 缴费 / 登记缴费弹层 -->
+  <view class="modal" wx:if="{{payModal}}" catchtouchmove="noop" bindtap="closePayModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">{{isStaff ? '登记缴费' : '选择支付方式'}}</text>
+        <view class="modal__close" bindtap="closePayModal">✕</view>
+      </view>
+      <view class="modal__desc">{{isStaff ? '请选择收款方式并确认登记，登记后账单立即变为已缴清。' : '请选择支付方式，确认后完成缴费。'}}</view>
+
+      <view class="pay-amount">
+        <text class="pay-amount__label">应缴金额</text>
+        <text class="pay-amount__value">¥{{bill.amountText}}</text>
+      </view>
+
+      <view class="pay-methods">
+        <view
+          class="pay-method {{payMethod === item.value ? 'pay-method--active' : ''}}"
+          wx:for="{{payMethods}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="onPayMethodSelect"
+        >
+          <view class="pay-method__icon">{{item.emoji}}</view>
+          <view class="pay-method__body">
+            <text class="pay-method__label">{{item.label}}</text>
+            <text class="pay-method__desc">{{item.desc}}</text>
+          </view>
+          <view class="pay-method__radio">{{payMethod === item.value ? '✓' : ''}}</view>
+        </view>
+      </view>
+
+      <view class="form-label pay-remark-label">备注（选填）</view>
+      <input
+        class="form-input"
+        placeholder="如：线下现金已收 / 转账备注"
+        placeholder-class="input-placeholder"
+        maxlength="50"
+        value="{{payRemark}}"
+        bindinput="onRemarkInput"
+      />
+      <view class="modal__hint">演示环境不会发起真实支付，提交后将直接登记为已缴清。</view>
+
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{paying}}" bindtap="closePayModal">取消</button>
+        <button class="btn btn--primary btn--flex" loading="{{paying}}" disabled="{{paying}}" bindtap="onPayConfirm">
+          {{isStaff ? '确认登记' : '确认支付'}} ¥{{bill.amountText}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,4 @@
+<view class="ls">
+  <view class="ls__spinner"></view>
+  <text class="ls__text">{{text}}</text>
+</view>

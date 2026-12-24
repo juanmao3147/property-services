@@ -1,0 +1,144 @@
+name: CD
+
+# 持续交付：main 通过 CI 后构建交付物，并构建/推送后端与管理端容器镜像到 GHCR。
+# 部署到目标主机使用仓库 deploy/ 下 podman-compose 清单（见 docs/DEPLOYMENT.md）。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build release artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: admin-web/package-lock.json
+
+      - name: Build backend jar
+        working-directory: backend
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Build admin web
+        working-directory: admin-web
+        run: |
+          npm ci
+          npm run type-check --if-present
+          npm run build
+
+      - name: Validate miniprogram
+        run: node miniprogram/scripts/validate-miniprogram.mjs
+
+      - name: Assemble release bundle
+        run: |
+          set -euo pipefail
+          SHA="${GITHUB_SHA::7}"
+          mkdir -p release/property-services-${SHA}
+          cp backend/target/property-services-backend.jar release/property-services-${SHA}/
+          cp -R admin-web/dist release/property-services-${SHA}/admin-dist
+          cp -R miniprogram release/property-services-${SHA}/miniprogram
+          cp -R deploy release/property-services-${SHA}/deploy
+          cp -R scripts release/property-services-${SHA}/scripts
+          cp README.md release/property-services-${SHA}/
+          (cd release && zip -qr property-services-${SHA}.zip property-services-${SHA})
+          echo "SHA=${SHA}" >> "$GITHUB_ENV"
+          ls -lh release/property-services-${SHA}.zip
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: property-services-release-${{ github.sha }}
+          path: release/property-services-${{ env.SHA }}.zip
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Write delivery summary
+        run: |
+          {
+            echo "### CD 交付物"
+            echo "- commit: \`${GITHUB_SHA}\`"
+            echo "- 后端 jar、管理端 dist、小程序源码、deploy/ 与 scripts/ 已打包为 release 产物。"
+            echo "- 容器镜像由 \`container-images\` job 构建并推送 GHCR。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  container-images:
+    name: Build & push container images (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backend
+            image: property-services-backend
+            dockerfile: deploy/backend.Dockerfile
+          - name: admin
+            image: property-services-admin
+            dockerfile: deploy/admin-web.Dockerfile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-,format=short
+            type=ref,event=branch
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+      - name: Write image summary
+        run: |
+          {
+            echo "### 镜像: ${{ matrix.name }}"
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
