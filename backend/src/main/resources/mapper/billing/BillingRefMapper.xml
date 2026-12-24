@@ -6,11 +6,11 @@
         SELECT name FROM communities WHERE id = #{id}
     </select>
 
-    <select id="selectBuilding" resultType="com.community.property.billing.dto.BuildingRef">
+    <select id="selectBuilding" resultType="com.community.property.billing.dto.BillingBuildingRef">
         SELECT id, community_id, name FROM buildings WHERE id = #{id}
     </select>
 
-    <select id="selectUser" resultType="com.community.property.billing.dto.UserRef">
+    <select id="selectUser" resultType="com.community.property.billing.dto.BillingUserRef">
         SELECT id, real_name, status FROM users WHERE id = #{id}
     </select>
 

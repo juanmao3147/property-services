@@ -1,10 +1,10 @@
 package com.community.property.billing.service;
 
 import com.community.property.billing.constant.BillingConstants;
-import com.community.property.billing.dto.BuildingRef;
+import com.community.property.billing.dto.BillingBuildingRef;
 import com.community.property.billing.dto.ParkingSpaceRequest;
 import com.community.property.billing.dto.ParkingSpaceVO;
-import com.community.property.billing.dto.UserRef;
+import com.community.property.billing.dto.BillingUserRef;
 import com.community.property.billing.entity.ParkingSpace;
 import com.community.property.billing.mapper.BillingRefMapper;
 import com.community.property.billing.mapper.ParkingSpaceMapper;
@@ -98,7 +98,7 @@ public class ParkingSpaceService {
             throw BusinessException.badRequest("小区不存在");
         }
         if (request.getBuildingId() != null) {
-            BuildingRef building = billingRefMapper.selectBuilding(request.getBuildingId());
+            BillingBuildingRef building = billingRefMapper.selectBuilding(request.getBuildingId());
             if (building == null) {
                 throw BusinessException.badRequest("楼栋不存在");
             }
@@ -107,7 +107,7 @@ public class ParkingSpaceService {
             }
         }
         if (request.getOwnerUserId() != null) {
-            UserRef owner = billingRefMapper.selectUser(request.getOwnerUserId());
+            BillingUserRef owner = billingRefMapper.selectUser(request.getOwnerUserId());
             if (owner == null || owner.getStatus() == null || owner.getStatus() != 1) {
                 throw BusinessException.badRequest("业主不存在或已停用");
             }
