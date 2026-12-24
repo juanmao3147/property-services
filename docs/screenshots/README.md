@@ -38,3 +38,14 @@
 - 截图反映**当次运行**的数据状态：每轮 `run-e2e.sh` 会重置 `property_services_ui`，随后按用例顺序写入公告/楼栋/房屋/用户/报修/诉求/账单/基金/审计数据；`admin-dashboard.png` 在业务写入前截取（种子 + 登录审计状态）。
 - 目录中不包含浏览器开发者工具或 mock 数据；`admin-billing.png` / `admin-fund.png` 含本轮真实生成的流水与状态。
 - 视口图尺寸：`sips -g pixelWidth -g pixelHeight docs/screenshots/*.png` → 1440×900；`admin-dashboard-full.png` → 1440×3047。
+
+---
+
+## 微信小程序 DevTools 验收截图（20 张，`miniprogram-*.png`）
+
+> 2026-12-25 02:56–03:02 在 **微信开发者工具 2.02.2612010 Stable** 中编译并以真实后端 `http://127.0.0.1:8080`（种子库 `property_services`）通过 `miniprogram-automator` 自动截取。详见 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](../MINIPROGRAM_DEVTOOLS_VERIFICATION.md) 与 [devtools-verification.json](../devtools-verification.json)。
+
+- 16 页面（iPhone 12/13 375×812，PNG 624×1352）：`miniprogram-login`、`miniprogram-home`、`miniprogram-announcements`、`miniprogram-announcement-detail`、`miniprogram-repairs`、`miniprogram-repair-detail`、`miniprogram-repair-create`、`miniprogram-appeals`、`miniprogram-appeal-detail`、`miniprogram-appeal-create`、`miniprogram-bills`、`miniprogram-bill-detail`、`miniprogram-fund`、`miniprogram-notifications`、`miniprogram-profile`、`miniprogram-about`（均带 `.png` 后缀）。
+- 角色/环境补充：`miniprogram-staff-home.png`、`miniprogram-staff-repair-detail.png`、`miniprogram-admin-home.png`、`miniprogram-devtools.png`（1708×1002 全窗口，展示 DevTools 2.02.2612010 编译后首页与页面路径栏）。
+- 身份覆盖：`owner1` 陈晨（业主）、`staff1` 张敏（物业）、`admin`（ADMIN+STAFF）；验证完成后恢复为 `owner1` 首页。
+- 运行期 **0 error / 0 exception**；仅 2 类非阻塞 `status-tag` 属性 null warning。截图反映当次种子/登录后的状态（公告浏览量 64→65、登录时间更新），未在模拟器内重复提交写流程。

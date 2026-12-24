@@ -1,7 +1,7 @@
 # 多代理协作记录
 
 > 本文记录本项目如何用 **Lead + 多子代理 + 独立 git worktree + 任务看板 + 接口契约冻结 + 小 PR + CI/自动门禁** 完成「小区物业便民服务系统」。
-> 定稿基线：`main` @ `d8bb6f2`（2026-12-25，PR #1–#22 已合入：全部后端模块、管理端核心与业务页面、小程序、QA API/E2E、性能优化、部署/CD、截图）；本 PR 为最终验收证据 `docs/final-evidence`。
+> 定稿基线：`main` @ `4945b9b`（2026-12-25，PR #1–#23 已合入：全部后端模块、管理端核心与业务页面、小程序、QA API/E2E、性能优化、部署/CD、截图与最终验收证据）；本 PR #24 为 `docs/devtools-verification`，补充微信开发者工具编译级验收记录。
 > 关联：[GIT_WORKFLOW.md](GIT_WORKFLOW.md) · [DEVELOPMENT.md](DEVELOPMENT.md) · [TEST_REPORT.md](TEST_REPORT.md) · [DEMO.md](DEMO.md)
 
 ## 1. 协作模型
@@ -29,7 +29,8 @@
 | Lead（性能） | — | Dashboard 短 TTL 缓存 + SWR；500 并发尾延迟优化 | `perf/dashboard-cache` · #17 | ✅ 已合并 |
 | Lead（部署加固） | — | compose 独立数据卷 | `fix/compose-volume-isolation` · #18 | ✅ 已合并 |
 | Lead（门禁修复） | — | 放行 `perf/*`、`ci/*` 分支 | `fix/pr-gate-allow-perf` · #19 | ✅ 已合并 |
-| Lead（最终验收） | — | E2E/性能/Compose 证据、TEST_REPORT/README/协作记录最终更新 | `docs/final-evidence` · 本 PR | 本 PR |
+| Lead（最终验收） | — | E2E/性能/Compose 证据、TEST_REPORT/README/协作记录最终更新 | `docs/final-evidence` · #23 | ✅ 已合并（02:46） |
+| Lead（DevTools 验收） | — | 用户登录 DevTools/授权屏幕录制后，以「测试号」+ `miniprogram-automator` 完成 16 页/3 角色编译级验收、20 张截图与报告 | `docs/devtools-verification` · 本 PR #24 | 本 PR |
 
 > 子代理名称即任务看板 owner；每个 owner 只写自己 task 的 `writeScopes`。截图由 QA UI 工作线统一归档到 `docs/screenshots/`（约定文件名 `admin-*.png`）。
 
@@ -62,7 +63,7 @@
 
 - 共享任务看板共 13 个任务：`task-1` … `task-13`（含 QA UI task-13）；包含 `subject`、`description`（目标、交付、测试库、验收）、`writeScopes`、`owner`、`blockedBy` 等。
 - 流程：`team_task_get` → 以 revision `claim` → 在 worktree 执行 → 本地自测 → 提交/推送/开 PR → 报告 Lead → `complete`。Lead 创建任务并分派；未认领的 ready 任务可由子代理认领。
-- 任务 → PR 对应关系见 §1 表：task-1→#7、task-2→#9、task-3→#4、task-4→#8/#10、task-5→#6、task-6→#5、task-7→#11、task-8→#12、task-9→#13、task-10→#20、task-11→#21、task-12→#16、task-13→#22；Lead 收尾工作对应 #17–#19 与本 PR。全部任务已 complete。
+- 任务 → PR 对应关系见 §1 表：task-1→#7、task-2→#9、task-3→#4、task-4→#8/#10、task-5→#6、task-6→#5、task-7→#11、task-8→#12、task-9→#13、task-10→#20、task-11→#21、task-12→#16、task-13→#22；Lead 收尾工作对应 #17–#19、#23 与本 PR #24。全部任务已 complete。
 - 依赖顺序：基础平台（PR #1）→ 契约/架构（#3）→ 各后端模块并行；管理端 core（#11）合并后，admin-community/admin-ops 再基于最新 main 创建分支替换占位页；QA API 验收等 billing/repair 等合并后在最新 main 上跑（#13 晚于 #8/#9）。
 
 ## 2. 接口契约与并行约定
@@ -102,9 +103,10 @@
 | 20 | feat: 管理端公告、基础信息与住户账号页面 | `feat/admin-community-pages` | 5 页面 + api/types；自测 57 项 | 3/3 · APPROVED | 02:32 · `37a7410` |
 | 21 | feat: 管理端报修、诉求、费用、基金与审计页面 | `feat/admin-ops-pages` | 5 页面 + 4 Tab + api/types；自测全链路 | 3/3 · APPROVED | 02:33 · `a1c1946` |
 | 22 | test: 管理端 Playwright 端到端验收与页面截图 | `test/ui-e2e-screenshots` | tests/e2e 19 条 + docs/screenshots 19 张 + 耗时/汇总脚本 | 3/3 · APPROVED | 02:43 · `d8bb6f2` |
-| 23 | docs: 最终验收证据与性能/部署数据 | `docs/final-evidence` | 本 PR：TEST_REPORT/README/COLLABORATION/REQUIREMENTS/ARCHITECTURE/DEPLOYMENT/API + docs/performance | CI + 门禁 | — |
+| 23 | docs: 最终验收证据（E2E、500 并发、Compose、CD）与文档定稿 | `docs/final-evidence` | TEST_REPORT/README/COLLABORATION/REQUIREMENTS/ARCHITECTURE/DEPLOYMENT + docs/performance | 3/3 · APPROVED | 02:46 · `4945b9b` |
+| 24 | docs: 微信开发者工具编译级验收与小程序截图 | `docs/devtools-verification` | 16 页/3 角色验收报告 + 20 张小程序截图 + README/TEST_REPORT/MINIPROGRAM/协作记录更新 | CI + 门禁 | — |
 
-- **已合并 PR #1–#22**（本 PR #23 为最终文档证据）：CI 启用 job 均为 **Backend · Maven test / Admin Web · Build / Miniprogram · Static check 三项 SUCCESS**；#2–#22 共 21 个 PR 均经 PR Gate 自动 `APPROVED` 并合并（#1 为初始 PR，人工合并；#17 因 allowlist 先被跳过，#19 修复后重跑 CI 由门禁合并）。
+- **已合并 PR #1–#23**（本 PR #24 为 DevTools 验收证据）：CI 启用 job 均为 **Backend · Maven test / Admin Web · Build / Miniprogram · Static check 三项 SUCCESS**；#2–#23 共 22 个 PR 均经 PR Gate 自动 `APPROVED` 并合并（#1 为初始 PR，人工合并；#17 因 allowlist 先被跳过，#19 修复后重跑 CI 由门禁合并；#23 在 02:46 自动合并为 `4945b9b`）。
 - 提交历史形态：`#1` 为初始合并；`#2–#14` 的 squash 提交信息为 `merge: PR #n ...`；#14 修改门禁后，自 **#15** 起 squash 标题沿用 PR 标题（如 `fix(ci): PR 门禁合并后显式触发 CD 工作流 (#15)`）；`#16–#22` 全部为 Conventional Commits 风格（如 `perf(dashboard): ... (#17)`、`feat: 管理端... (#20)`）。
 - **全部交付工作线已合入**：管理端业务页面（#20/#21）、E2E 与截图（#22）、性能优化（#17）、Compose 卷隔离（#18）、门禁修复（#19）、文档（#16）均在最终 main；无“占位页/进行中”遗留。
 
@@ -179,7 +181,7 @@ chore(deploy): 增加 podman 全栈部署与性能压测脚本
 | 事件 | 处置 | 结果 |
 |---|---|---|
 | 管理端 core 与页面代理的依赖 | core（#11）先交付路由、占位页、布局与共享 API/组件，admin-community / admin-ops 直接从占位文件替换；`admin-web/README.md` 写清接续约定 | core #11 已合入；页面 #20/#21 随后合入，QA UI E2E 复验通过 |
-| 小程序 DevTools 无法无人值守编译 | 尝试 CLI/授权失败后，改为静态校验 + 真实 8080 页面级 harness；在 PR/README 明确写“编译级验证未完成”并给人工复验步骤 | 已如实记录，未夸大；人工步骤见 MINIPROGRAM.md |
+| 小程序 DevTools 曾无法无人值守编译 | 先前无人值守会话无法完成登录/授权 → 如实记录并先用静态校验 + 页面级 harness；**用户登录并授予屏幕录制后**（02:56–03:02）以「测试号」导入 + `cli auto` + `miniprogram-automator` 完成 16/16 页面、3 角色编译级验收（0 error/0 exception；2 类非阻塞 warning） | **已关闭**；报告 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](MINIPROGRAM_DEVTOOLS_VERIFICATION.md)，20 张截图 |
 | 文档/种子数字不一致 | PR #5 发现 API §10 示例与 V2 seed 不符；#3 修正表数量（21 张）；docs #16 按 seed 重写 §10 示例并加注“操作后变化” | 文档与实现/种子对齐 |
 | 截图与演示数据 | QA UI 统一生成并联调真实页面，归档 19 张到 `docs/screenshots/`；截图来自独立 UI 库（含验收新增数据）；联调写入演示库需重置 | 截图由 QA UI 归档；DEMO 提供重置流程 |
 | #14 合并后 CD 未触发 | 平台限制：GITHUB_TOKEN 合并的 push 不触发 push 类 workflow；#15 显式 `gh workflow run cd.yml` | #15 已合并；#16/#18/#20/#21/#22 合并后 CD 自动触发并 success；最终 run `51644714107` 三 job 全绿 |
@@ -201,7 +203,7 @@ chore(deploy): 增加 podman 全栈部署与性能压测脚本
 | UI E2E（Playwright） | **19/19 通过**，0 console error，81.7s；页面跳转 p97.5 **344.5ms** / max 362ms；登录→看板 p50 390.2ms；19 张截图 | PR #22；`tests/e2e/`；TEST_REPORT §6.1 |
 | 500 并发压测 | **通过**：p97.5 812.34ms / p99 1062.29ms / max 2575.48ms / 0 错误 / 1439.18 req/s；高峰场景 p97.5 854.38ms / max 2044.19ms | Lead；`docs/performance/`；TEST_REPORT §6.2 |
 | 全栈 Compose + CD | 3 容器运行，Nginx/API/登录/看板 200；CD run `51644714107` 三 job success；GHCR 镜像 | TEST_REPORT §6.3 |
-| 小程序 DevTools 编译 | 未完成（环境限制：IDE 服务端口/授权/扫码需人工） | PR #12；MINIPROGRAM §8 |
+| 微信开发者工具编译级验收 | **通过**：16/16 页面、owner1/staff1/admin 三角色、0 error/0 exception、2 类非阻塞 warning；20 张截图 | PR #24；[MINIPROGRAM_DEVTOOLS_VERIFICATION.md](MINIPROGRAM_DEVTOOLS_VERIFICATION.md) |
 | 缺陷 | 1 个阻塞缺陷（`BuildingRef`）已修复并回归；首轮 perf 尾延迟通过 #17 优化达标；无未关闭阻塞缺陷 | TEST_REPORT §7 |
 
 ## 7. 复盘与后续改进
@@ -210,10 +212,10 @@ chore(deploy): 增加 podman 全栈部署与性能压测脚本
 
 1. **契约先行**（PR #1 冻结 API）让 6 个后端、管理端、小程序、QA、文档 13 个工作线真正并行，字段/状态机/权限矩阵对齐成本低。
 2. **worktree + 独立分支 + 独立测试库 + 写作用域** 避免了同文件覆盖和 Flyway clean 互踩；任务看板让 owner、验收点、测试库一目了然。
-3. **小 PR + 提交规范 + 自动门禁**：PR #1–#22 全部经 CI 与 `gh` 自动审批合并（#1 初始 PR 除外），#15 起自动触发 CD，最终 main 可追溯到每个工作线；#17 的 allowlist 问题也通过 #19 修复验证了可恢复性。
+3. **小 PR + 提交规范 + 自动门禁**：PR #1–#23 全部经 CI 与 `gh` 自动审批合并（#1 初始 PR 除外），#15 起自动触发 CD，最终 main 可追溯到每个工作线；#17 的 allowlist 问题也通过 #19 修复验证了可恢复性。
 4. **QA 跨模块真实 HTTP 验收 + UI E2E** 与后端 MockMvc 测试互补：覆盖 Dashboard 一致性、通知/审计、并发缴费、真实页面交互与页面耗时；发现的问题均为测试/口径问题，无产品缺陷。
 5. **性能优化以实测驱动**：首轮 500 并发发现 Dashboard 尾延迟 7.4s，定位 24 条聚合 SQL；PR #17 用 3 秒 TTL + single-flight + SWR 将 p97.5 降到 812ms、max 2575ms，吞吐 770.9→1439.2 req/s。
-6. **如实记录限制**：DevTools 编译未完成、真实微信登录/订阅未联调、图片上传/真实支付未接入等均明确写入报告与 README，未包装成“全部通过”。
+6. **如实记录限制**：先如实记录 DevTools 编译未完成并用静态校验+页面 harness 兜底；用户登录授权后补齐编译级验收（16 页/3 角色、0 error/0 exception、2 类非阻塞 warning）。真实微信登录/订阅未联调、图片上传/真实支付未接入等仍明确写入报告与 README，未包装成“全部通过”。
 
 **收尾时已落实的改进**
 
@@ -226,8 +228,8 @@ chore(deploy): 增加 podman 全栈部署与性能压测脚本
 **后续建议**
 
 1. **CI 纳入 E2E/API/性能（可选）**：为 `tests/api` 增加独立 MySQL service job；为 `tests/e2e` 配置 Playwright Chromium；为 `tests/performance` 增加定期/手动基准；或使用 merge queue 做合并后全量回归。
-2. **微信端人工验收清单**：按 MINIPROGRAM.md §8 导入微信开发者工具、扫码登录、编译预览与真机验证；上线前配置真实 AppID/Secret/订阅模板并验证 `jscode2session`/订阅消息。
-3. **DevTools 自动化**：研究安全设置允许服务端口后的 `miniprogram-automator` 或 `cli auto`；本次受限点为 IDE 需人工授权/扫码。
+2. **微信端真机/真实微信联调**：DevTools 编译级验收（mock）已通过；上线前仍需配置真实 AppID/Secret/订阅模板，验证 `jscode2session`、订阅消息与真机预览。
+3. **DevTools 自动化沉淀**：本次用 `cli auto` + `miniprogram-automator` 完成 16 页遍历；可把自动化脚本纳入仓库并作为小程序改动的验收回归（需 IDE 已登录/服务端口）。
 4. **真实支付/图片**：接入微信支付、对象存储/图片上传；当前为模拟登记与 URL 字段预留。
 5. **安全加固**：修改演示密码/DB 密码/JWT 密钥；HTTPS、生产 CORS 收紧；对公开基金公示的个人信息可按当地规定脱敏；定期备份与监控。
 6. **容量复核**：在目标硬件与真实微信链路复测；可对 Dashboard 更长 TTL/Redis 缓存、列表查询进一步压测。
@@ -239,6 +241,6 @@ chore(deploy): 增加 podman 全栈部署与性能压测脚本
 - [GIT_WORKFLOW.md](GIT_WORKFLOW.md) · [DEVELOPMENT.md](DEVELOPMENT.md) · [TEST_REPORT.md](TEST_REPORT.md) · [DEMO.md](DEMO.md) · [MINIPROGRAM.md](MINIPROGRAM.md)
 - 仓库 PR 列表：<https://github.com/juanmao3147/property-services/pulls?q=is%3Apr>
 - Actions：<https://github.com/juanmao3147/property-services/actions>
-- 关键 PR：#1 基础平台、#5 看板、#6 基金、#8 账单、#9 报修、#10 别名修复、#11 管理端 core、#12 小程序、#13 API 验收、#14 部署/压测、#15 门禁触发 CD、#16 文档、#17 看板性能、#18 compose 卷隔离、#19 门禁 allowlist、#20/#21 管理端业务页面、#22 E2E/截图、#23 最终验收证据（本 PR）。
+- 关键 PR：#1 基础平台、#5 看板、#6 基金、#8 账单、#9 报修、#10 别名修复、#11 管理端 core、#12 小程序、#13 API 验收、#14 部署/压测、#15 门禁触发 CD、#16 文档、#17 看板性能、#18 compose 卷隔离、#19 门禁 allowlist、#20/#21 管理端业务页面、#22 E2E/截图、#23 最终验收证据、#24 DevTools 编译级验收（本 PR）。
 
-> 数据截至 2026-12-25（Asia/Shanghai）文档定稿；`task-1`–`task-13` 全部完成；PR #1–#22 已合并，本 PR（#23）为最终验收证据与文档更新。
+> 数据截至 2026-12-25（Asia/Shanghai）文档定稿；`task-1`–`task-13` 全部完成；PR #1–#23 已合并，本 PR（#24）为 DevTools 编译级验收与小程序截图。

@@ -1,0 +1,178 @@
+{
+  "verifiedAt": "2026-12-25T02:56:00+08:00",
+  "verifiedUntil": "2026-12-25T03:02:00+08:00",
+  "baselineCommit": "4945b9b",
+  "codeCommit": "a1c1946",
+  "environment": {
+    "host": "macOS 26.5.1 arm64",
+    "devtools": "2.02.2612010 Stable",
+    "projectPath": "/Users/zzm/property-services/miniprogram",
+    "libVersion": "3.7.12",
+    "appid": "wx48de… (测试号 auto-assigned; local only; repo keeps touristappid)",
+    "simulator": "iPhone 12/13 375x812 (screenshots 624x1352)",
+    "backend": "http://127.0.0.1:8080 (property_services, podman MySQL 3307)",
+    "automation": {
+      "servicePort": 31518,
+      "autoPort": 9420,
+      "sdk": "miniprogram-automator"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/login/login",
+      "observation": "登录页：5 个演示身份卡片、演示模式提示",
+      "screenshot": "docs/screenshots/miniprogram-login.png",
+      "role": "OWNER 登录入口"
+    },
+    {
+      "path": "pages/home/home",
+      "observation": "业主首页：待缴 2 笔 ¥672.00、进行中报修 1、未读 2；快捷入口/最近公告",
+      "screenshot": "docs/screenshots/miniprogram-home.png",
+      "role": "owner1 陈晨（阳光花园）"
+    },
+    {
+      "path": "pages/announcements/list",
+      "observation": "公告列表：总 3 条，置顶/分类/时间/浏览量",
+      "screenshot": "docs/screenshots/miniprogram-announcements.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/announcements/detail?id=7",
+      "observation": "公告详情：标题/正文/置顶/分类/浏览量，浏览数 64→65",
+      "screenshot": "docs/screenshots/miniprogram-announcement-detail.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/repairs/list",
+      "observation": "报修列表：总 3 条（本人），状态标签/详情入口",
+      "screenshot": "docs/screenshots/miniprogram-repairs.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/repairs/detail?id=3",
+      "observation": "报修详情：维修中、时间线、工单信息；6 节点",
+      "screenshot": "docs/screenshots/miniprogram-repair-detail.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/repairs/create",
+      "observation": "报修表单：房屋/分类/紧急程度/标题/描述/联系方式",
+      "screenshot": "docs/screenshots/miniprogram-repair-create.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/appeals/list",
+      "observation": "诉求列表：总 2 条（本人），督办次数/状态",
+      "screenshot": "docs/screenshots/miniprogram-appeals.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/appeals/detail?id=3",
+      "observation": "诉求详情：处理中、时间线、督办记录",
+      "screenshot": "docs/screenshots/miniprogram-appeal-detail.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/appeals/create",
+      "observation": "诉求表单：类型/分类/标题/内容/联系电话",
+      "screenshot": "docs/screenshots/miniprogram-appeal-create.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/bills/list",
+      "observation": "费用列表：总 8 条（本人），待缴 2 笔 ¥672.00、已缴 6 笔",
+      "screenshot": "docs/screenshots/miniprogram-bills.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/bills/detail?id=21",
+      "observation": "账单详情：2026-11 停车费 ¥150.00，状态/缴费入口",
+      "screenshot": "docs/screenshots/miniprogram-bill-detail.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/fund/index",
+      "observation": "大修基金公示：阳光花园 500,000 − 133,000 = 367,000，差额 0，台账平衡；分楼栋列表",
+      "screenshot": "docs/screenshots/miniprogram-fund.png",
+      "role": "owner1（登录态）"
+    },
+    {
+      "path": "pages/notifications/index",
+      "observation": "消息中心：3 条，未读 2，类型筛选/全部已读",
+      "screenshot": "docs/screenshots/miniprogram-notifications.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/profile/index",
+      "observation": "我的：账号信息、角色标签、菜单、退出登录",
+      "screenshot": "docs/screenshots/miniprogram-profile.png",
+      "role": "owner1"
+    },
+    {
+      "path": "pages/about/index",
+      "observation": "关于：版本/配置/功能/角色/演示步骤/FAQ",
+      "screenshot": "docs/screenshots/miniprogram-about.png",
+      "role": "owner1"
+    }
+  ],
+  "pageCoverage": "16/16 app.json pages",
+  "roles": [
+    {
+      "code": "demo-owner",
+      "account": "owner1 陈晨",
+      "role": "OWNER",
+      "homeFacts": {
+        "unpaidCount": 2,
+        "unpaidAmount": "672.00",
+        "ongoingRepairCount": 1,
+        "unreadCount": 2
+      }
+    },
+    {
+      "code": "demo-staff",
+      "account": "staff1 张敏",
+      "role": "STAFF",
+      "homeFacts": {
+        "pendingCount": 2,
+        "processingCount": 3,
+        "overdueCount": 1,
+        "pendingAppealCount": 2
+      }
+    },
+    {
+      "code": "demo-admin",
+      "account": "admin",
+      "role": "ADMIN+STAFF",
+      "homeFacts": {
+        "communityName": "全部小区"
+      }
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "exceptions": 0,
+    "warningTypes": [
+      "[Component] property \"text\" of \"components/status-tag/status-tag\" received type-uncompatible value: expected <String> but get null value. Use empty string instead.",
+      "[Component] property \"tone\" of \"components/status-tag/status-tag\" received type-uncompatible value: expected <String> but get null value. Use empty string instead."
+    ],
+    "warningCountsByWalk": {
+      "walk1": 46,
+      "walk2": 8,
+      "walk3": 228
+    },
+    "note": "all warnings are the two status-tag null-prop warnings; non-blocking; 0 error/exception"
+  },
+  "screenshots": {
+    "count": 20,
+    "pattern": "docs/screenshots/miniprogram-*.png",
+    "fullWindow": "docs/screenshots/miniprogram-devtools.png"
+  },
+  "screenshotsTotalAdmin": 19,
+  "notCovered": [
+    "real WeChat jscode2session login & subscription messages (needs real AppID/Secret/templates; mock mode in this run)",
+    "real-device preview",
+    "write flows in simulator (covered by page-level harness, API acceptance and backend tests)",
+    "status-tag component warnings remain (non-blocking)"
+  ],
+  "notes": "DevTools import replaced project.config.json appid with the test AppID locally; repository keeps touristappid. DevTools project was imported via 测试号; service port enabled. Full-window screenshot user avatar area redacted."
+}

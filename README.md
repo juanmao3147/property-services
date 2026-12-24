@@ -94,7 +94,8 @@ property-services/
 │   └── performance/         500 并发压测脚本（load-test.mjs）与说明
 ├── docs/                    需求、架构、API、测试报告、演示脚本、小程序指南、部署与协作记录
 │   ├── performance/         500 并发压测原始结果（baseline/cache-sync/final/peak）
-│   └── screenshots/         管理端真实截图（19 张；admin-*.png）
+│   ├── screenshots/         真实截图 39 张（19 管理端 admin-* + 20 小程序 miniprogram-*）
+│   └── MINIPROGRAM_DEVTOOLS_VERIFICATION.md  DevTools 编译级验收记录（16 页/3 角色）
 └── .github/workflows/       ci.yml / cd.yml / pr-gate.yml（CI、CD、PR 自动审批门禁）
 ```
 
@@ -120,9 +121,9 @@ npm run dev -- --port 5173
 # 打开 http://127.0.0.1:5173 ，账号 admin / Prop@123
 # 生产构建预览（/api 代理到 8080）：npm run build && npm run preview -- --port 4173
 
-# 4) 微信小程序（人工导入；步骤见 docs/MINIPROGRAM.md）
-# 微信开发者工具导入 ./miniprogram：project.config.json 已设 touristappid + urlCheck:false
-# 默认 mock 登录页可选 5 个演示身份（业主/物业/管理员）
+# 4) 微信小程序（步骤见 docs/MINIPROGRAM.md 与 docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md）
+# 微信开发者工具导入 ./miniprogram；导入页如提示游客 AppID 不可用，点「测试号」后创建
+# project.config.json 已设 urlCheck:false；默认 mock 登录页可选 5 个演示身份（业主/物业/管理员）
 node miniprogram/scripts/validate-miniprogram.mjs   # 静态校验（CI 同款）
 
 # 5) podman 全栈 Compose（可选；独立数据卷与 8088/18080 端口，可与本地方式并存）
@@ -152,7 +153,7 @@ bash scripts/perf-test.sh                                         # 500 并发�
 
 ## 界面截图
 
-> 以下 19 张截图由 QA UI 工作线通过 Playwright 在真实管理端页面抓取并归档到 `docs/screenshots/`（1440×900；14 张标准 + 5 张可选）。截图来自**独立 UI 验收库**（`property_services_ui`），含验收过程中新建的公告/报修/账单/基金流水等测试数据，因此部分数值与 seed 初始快照略有差异；业务操作后页面数值也会变化。完整清单与说明见 [tests/e2e/README.md](tests/e2e/README.md) §5 与 [TEST_REPORT.md](docs/TEST_REPORT.md) §6.4。
+> 以下 19 张管理端截图由 QA UI 工作线通过 Playwright 在真实管理端页面抓取并归档到 `docs/screenshots/`（1440×900；14 张标准 + 5 张可选）。截图来自**独立 UI 验收库**（`property_services_ui`），含验收过程中新建的公告/报修/账单/基金流水等测试数据，因此部分数值与 seed 初始快照略有差异；业务操作后页面数值也会变化。完整清单与说明见 [tests/e2e/README.md](tests/e2e/README.md) §5 与 [TEST_REPORT.md](docs/TEST_REPORT.md) §6.4。另有 **20 张微信小程序 DevTools 验收截图**（`docs/screenshots/miniprogram-*.png`），见 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md)。
 
 ![管理端数据看板（真实数据）](docs/screenshots/admin-dashboard.png)
 
@@ -166,6 +167,17 @@ bash scripts/perf-test.sh                                         # 500 并发�
 | 大修基金 | [admin-fund.png](docs/screenshots/admin-fund.png) | 操作日志 | [admin-audit.png](docs/screenshots/admin-audit.png) |
 | 无权限（403） | [admin-403.png](docs/screenshots/admin-403.png) | | |
 
+### 微信小程序（DevTools 2.02.2612010 编译级验收）
+
+![微信开发者工具编译后业主首页](docs/screenshots/miniprogram-home.png)
+
+| 页面 | 截图 | 页面 | 截图 |
+|---|---|---|---|
+| 登录 | [miniprogram-login.png](docs/screenshots/miniprogram-login.png) | 业主首页 | [miniprogram-home.png](docs/screenshots/miniprogram-home.png) |
+| 大修基金公示 | [miniprogram-fund.png](docs/screenshots/miniprogram-fund.png) | 报修详情 | [miniprogram-repair-detail.png](docs/screenshots/miniprogram-repair-detail.png) |
+| 物业工作台 | [miniprogram-staff-home.png](docs/screenshots/miniprogram-staff-home.png) | 管理员首页 | [miniprogram-admin-home.png](docs/screenshots/miniprogram-admin-home.png) |
+| DevTools 全窗口 | [miniprogram-devtools.png](docs/screenshots/miniprogram-devtools.png) | 全部 16 页 | [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md) |
+
 ## 文档导航
 
 - [需求与验收矩阵](docs/REQUIREMENTS.md)
@@ -174,6 +186,7 @@ bash scripts/perf-test.sh                                         # 500 并发�
 - [开发协作指南](docs/DEVELOPMENT.md)
 - [部署运维手册](docs/DEPLOYMENT.md)
 - [微信小程序开发与调试指南](docs/MINIPROGRAM.md)
+- [微信开发者工具编译级验收记录](docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md)
 - [测试与验收报告](docs/TEST_REPORT.md)
 - [Git 分支、Commit 与 PR 规范](docs/GIT_WORKFLOW.md)
 - [多智能体协作记录](docs/COLLABORATION.md)
@@ -193,6 +206,7 @@ bash scripts/perf-test.sh                                         # 500 并发�
   - 管理端 19 条 Playwright E2E **19/19 通过**（0 console error，81.7s；独立 UI 库 + 4184 preview）；10 个核心页面 × 3 轮跳转 p50 301ms、**p97.5 344.5ms**、max 362ms；登录→看板 p50 390.2ms；
   - **500 并发压测通过**：87,724 请求 / 60s、吞吐 **1439.18 req/s**、p50 162.6ms、**p97.5 812.34ms**、p99 1062.29ms、**max 2575.48ms**、错误率 **0%**；高峰场景（思考 30ms）p97.5 854.38ms / max 2044.19ms / 0 错误；
   - 小程序静态校验：**16 页面 / 8 组件 / 27 JSON / 33 JS / 24 WXML / 25 WXSS / 10 tab 图标**；页面级真实后端 harness **110 项 + 14 项**通过；
+  - 微信开发者工具 **2.02.2612010 编译级验收通过**：16/16 页面、owner1/staff1/admin 三角色、0 error/0 exception（2 类非阻塞 `status-tag` warning）；20 张 DevTools 截图；见 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md)；
   - podman 全栈 Compose 实测通过（3 容器；管理端/登录/看板经 Nginx 均 200）；CD 交付物与 GHCR 镜像推送成功；
   - 原始数据：[docs/TEST_REPORT.md](docs/TEST_REPORT.md)（§2–§6）、[docs/performance/](docs/performance/)、[tests/e2e/README.md](tests/e2e/README.md)。
 - **安全**：JWT + BCrypt；`@PreAuthorize` + 服务层归属校验；审计脱敏；密码/密钥环境变量注入；CORS 白名单；SQL 全部参数化（MyBatis `#{}`）。
@@ -203,12 +217,12 @@ bash scripts/perf-test.sh                                         # 500 并发�
   - 后端 167 项集成测试；跨模块 API 验收 107 场景 / 2233 断言；
   - 管理端全部页面构建 + 19 条 Playwright E2E（登录/RBAC、看板、公告/基础信息/用户、报修闭环/重办/SLA、诉求督办、账单生成/逾期/缴费、基金登记/对账、审计）+ 19 张真实截图；基础页面跳转 p97.5 344.5ms；
   - 500 并发压测：p97.5 812.34ms、max 2575.48ms、0 错误、1439.18 req/s；高峰场景同样通过；
-  - 小程序静态校验 + 页面级真实后端 harness（110 + 14 项）；
+  - 小程序静态校验 + 页面级真实后端 harness（110 + 14 项）+ **微信开发者工具 2.02.2612010 编译级验收**（16/16 页面、3 角色、0 error/0 exception，20 张截图）；
   - podman MySQL 容器、全栈 Compose、CD 交付物与 GHCR 镜像；PR #1–#22 均经 CI + `gh` 自动审批合并（#1 初始 PR 手动合并）；`BuildingRef` 冲突已修复并回归。
 - ⏳ **未完成 / 上线前人工待办（不宣称通过）**：
-  - 微信开发者工具**编译级验证未完成**（IDE 服务端口/授权/扫码需人工；本会话已安装并尝试，限制见 [MINIPROGRAM.md](docs/MINIPROGRAM.md) §8）→ 当前仅静态校验 + 页面级真实后端联调；
-  - 真实微信登录（`jscode2session`）与订阅消息需真实 AppID/Secret/模板，未真实联调；默认 mock 模式；
-  - 报修图片上传未实现（图片字段仅展示）；缴费为模拟登记（不接真实支付）；生产主机 SSH 自动部署未配置（CD 已交付镜像/产物）。
+  - 真实微信登录（`jscode2session`）与订阅消息需真实 AppID/Secret/模板，未真实联调（DevTools 验收为 mock 登录模式）；真机预览未做；
+  - 报修图片上传未实现（图片字段仅展示）；缴费为模拟登记（不接真实支付）；生产主机 SSH 自动部署未配置（CD 已交付镜像/产物）；
+  - DevTools 验收仍有 2 类非阻塞 `status-tag` null 属性 warning（页面渲染正常，建议后续用 `|| ''` 兜底）。
 - ⚠️ 演示/验收数据：API/性能/E2E 各用独立库，不触碰演示库；演示库会被联调写入，演示前按 [DEMO.md](docs/DEMO.md) §1.2 重置（seed 快照见 §1.3）。`docs/screenshots/` 为独立 UI 验收库真实快照（含验收新增数据），数值与 seed 略有差异属正常。
 
 ## 许可

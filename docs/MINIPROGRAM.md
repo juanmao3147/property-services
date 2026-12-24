@@ -105,17 +105,20 @@ miniprogram/
 ## 6. 导入微信开发者工具（人工步骤）
 
 1. 打开微信开发者工具 → **导入项目** → 目录选择仓库中的 **`miniprogram/`**（内含 `project.config.json` / `app.json`）。
-2. AppID 使用 `project.config.json` 中的 **`touristappid`**（游客模式，本地演示足够）；正式发布替换真实 AppID。
+2. AppID：`project.config.json` 默认 **`touristappid`**；但 DevTools 2.02.2612010 实测导入页会禁用游客 AppID 并提示「游客 AppID 无法使用此功能」，请点输入框旁 **「测试号」**（自动分配测试 AppID）→「创建」；正式发布替换为真实 AppID。DevTools 会把测试 AppID 写回 `miniprogram/project.config.json`（本机本地改动，验证后恢复 `touristappid`，不要提交）。
 3. `project.config.json` 已设 **`setting.urlCheck: false`**（不校验合法域名），本地无需配置域名白名单；`libVersion` 为 3.7.12。
 4. 确认后端起在 `http://127.0.0.1:8080`，`config/index.js` 的 `baseUrl` 为 `http://127.0.0.1:8080/api`，`useMockLogin: true`。
 5. 编译后进入登录页 → 点演示身份卡片（如「业主 · 陈晨」）→ 首页。
 6. 依次体验：首页 → 公告 → 报修提交/详情（确认/退回/评价）→ 诉求（督办/办结）→ 费用（缴费）→ 基金公示 → 消息 → 我的/关于。
 
-> 也可用 CLI（需在 IDE 设置中开启服务端口并人工授权/扫码）：
+> 也可用 CLI / 自动化（需先在 IDE 登录并在「设置 → 安全」开启服务端口）：
 > ```bash
-> "/Applications/wechatwebdevtools.app/Contents/MacOS/cli" open --project "$(pwd)/miniprogram"
+> CLI="/Applications/wechatwebdevtools.app/Contents/MacOS/cli"
+> "$CLI" open --project "$(pwd)/miniprogram"
+> "$CLI" auto --project "$(pwd)/miniprogram" --auto-port 9420 --trust-project --port 31518
+> # 再在临时 Node 项目 npm i miniprogram-automator 后 connect({wsEndpoint:'ws://127.0.0.1:9420'})
 > ```
-> **本机编译级验证未完成**：IDE 本地服务端口默认关闭/开启后仍报 `IDE service port disabled`，`wechatide` 需要 IDE 内人工授权/扫码，无人值守会话无法完成；因此未获得 DevTools 编译/模拟器截图。人工复验步骤即本节。
+> **本机编译级验证已完成（2026-12-25 02:56–03:02）**：用户登录 DevTools 2.02.2612010 并授予屏幕录制后，以「测试号」导入、编译成功；`miniprogram-automator` 自动化覆盖 16/16 页面、owner1/staff1/admin 三角色，0 error/0 exception、2 类非阻塞 `status-tag` warning，20 张截图见 `docs/screenshots/miniprogram-*.png`。完整记录见 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](MINIPROGRAM_DEVTOOLS_VERIFICATION.md)。
 
 ## 7. 静态校验与已完成的验证
 
@@ -139,11 +142,11 @@ node miniprogram/scripts/validate-miniprogram.mjs
 - 真实 8080 后端 + 本地临时 Node harness（mock `wx`/`Page`/`App`，直接执行页面 JS；**未纳入仓库**）：
   - 页面级 harness **110 项断言通过**；分页/工作台专项 **14 项断言通过**；
   - 覆盖登录、首页、公告、报修闭环（含退回重办）、诉求督办、费用缴费、基金、消息、我的/关于、分页与工作人员工作台。
-- 结论：静态校验 + 页面逻辑/真实接口联调通过；**DevTools 编译级验证未完成**（见 §6、§8），需人工按步骤补做。
+- 结论：静态校验 + 页面逻辑/真实接口联调通过；**DevTools 编译级验证已于 2026-12-25 补充完成**（16/16 页面、3 角色、0 error/0 exception，见 §11 与 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](MINIPROGRAM_DEVTOOLS_VERIFICATION.md)）。
 
 ## 8. 已知限制与风险
 
-1. **DevTools 编译级验证未完成**：仅完成静态校验与页面级真实后端联调；未在微信开发者工具模拟器编译/渲染验收，无 DevTools 截图。**不要宣称已通过编译器验证**；需人工按 §6 导入复验。
+1. **DevTools 编译级验收已完成（mock 模式），真机/真实微信未验证**：2026-12-25 在 DevTools 2.02.2612010 完成编译、三角色登录与 16/16 页面渲染验收（0 error/0 exception，20 张截图；见 §11 与 [MINIPROGRAM_DEVTOOLS_VERIFICATION.md](MINIPROGRAM_DEVTOOLS_VERIFICATION.md)）。仍有 2 类非阻塞 `status-tag` null 属性 warning；真实 `jscode2session`/订阅消息/真机预览仍需真实 AppID、Secret、模板并人工复验。
 2. **报修图片上传未实现**：后端无通用上传接口；`images` / `completeImages` 仅展示 URL（若接口返回会渲染/预览），提交默认不传图；后续可接 `wx.chooseMedia` + 上传。
 3. **缴费为模拟登记**：选支付方式后调用 `/bills/{id}/pay`，不接入微信支付 SDK，无真实资金流。
 4. **首页 / 费用汇总为客户端前 100 条汇总**：与种子规模匹配；账单数量大时汇总可能非全量（列表分页不受影响）。
@@ -171,15 +174,29 @@ node miniprogram/scripts/validate-miniprogram.mjs
 | 开发者工具卡在登录/授权，CLI 报服务端口关闭 | 在 IDE「设置 → 安全」开启服务端口并人工确认授权/扫码；否则直接按 §6 手动导入即可，编译不依赖 CLI |
 | 修改代码后校验失败 | 运行 `node miniprogram/scripts/validate-miniprogram.mjs`，按报错补齐页面四件套/JSON/JS 语法/WXML 绑定 |
 
-## 10. 人工复验路径（DevTools）
+## 10. 人工复验路径（DevTools，可选）
 
-1. 导入 `miniprogram/`（`touristappid` / `urlCheck:false` / `libVersion 3.7.12`），确认 8080 后端就绪；
+> 本机已完成编译级验收（§11）；以下为后续改动或换机后的人工复验路径。
+
+1. 导入 `miniprogram/`（导入页点「测试号」；`urlCheck:false` / `libVersion 3.7.12`），确认 8080 后端就绪；
 2. 登录页点 **业主 · 陈晨 `demo-owner`** → 首页看统计/快捷入口/最近公告 → 报修列表 → 待确认工单「确认完成」/「申请重办」/评价 → 提交一条报修；
 3. 退出或切换身份 → **物业 · 张敏 `demo-staff`** → 首页工作台 → 待受理工单接单派工 → 开始维修 → 提交完工 → 诉求受理/处理/反馈/办结；
 4. **管理员 · 系统管理员 `demo-admin`** → 报修详情「升级督办」；
 5. **业主 · 林悦 `demo-owner2`** → 费用中心（待缴/逾期、账期筛选）→ 立即缴费；**业主 · 周舟 `demo-owner3`** 验证翠湖雅苑隔离；
 6. 登录页「免登录查看大修基金公示」→ 楼栋切换/流水/平衡徽标；首页「消息」→ 未读筛选 → 点击 → 全部已读；
 7. 静态校验：`node miniprogram/scripts/validate-miniprogram.mjs`。
+
+## 11. 微信开发者工具验收记录（2026-12-25 已完成）
+
+- **环境**：DevTools **2.02.2612010 Stable**（用户登录 + 屏幕录制权限）；macOS 26.5.1；项目 `miniprogram/`；导入时点击「测试号」自动分配 `wx48de268f8b852a5f`（本机临时，不提交）；后端 8080 + podman MySQL 8.4 种子库。
+- **自动化**：设置 → 安全 → 服务端口 31518（已开启）；`cli auto --project ... --auto-port 9420 --trust-project`；`miniprogram-automator` 连接 `ws://127.0.0.1:9420`。
+- **结果**：
+  - 编译成功，登录页 → 首页正常渲染；**16 / 16 页面**全部打开（登录/首页/公告列表+详情/报修列表+详情+新建/诉求列表+详情+新建/账单列表+详情/基金公示/消息/我的/关于），真实 API 数据回填正常；
+  - **owner1 陈晨**（待缴 2 笔 ¥672.00、进行中报修 1、未读 2）、**staff1 张敏**（待受理 2、处理中 3、超时 1、待受理诉求 2；工单 #2 为 `staff-accept`）、**admin**（ADMIN+STAFF，全部小区）三角色登录与工作台均通过；验证后恢复 owner1；
+  - 运行期 **0 个 error、0 个 exception**；仅 2 类非阻塞 warning：`status-tag` 的 `text`/`tone` 收到 `null`（真实接口空字段触发，页面渲染正常）；
+  - 截图 20 张：`docs/screenshots/miniprogram-*.png`（16 页面 + staff/admin 补充 + DevTools 全窗口 `miniprogram-devtools.png`）。
+- **未覆盖**：真实微信登录 `jscode2session` 与订阅消息（仍 mock）、真机预览、模拟器内完整写流程（由页面级 harness 110+14、API 107 场景/2233 断言与后端 167 测试覆盖）。
+- 完整报告：[MINIPROGRAM_DEVTOOLS_VERIFICATION.md](MINIPROGRAM_DEVTOOLS_VERIFICATION.md)；机器可读摘要：[devtools-verification.json](devtools-verification.json)。
 
 ---
 
