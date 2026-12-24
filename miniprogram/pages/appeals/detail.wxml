@@ -1,0 +1,233 @@
+<view class="page detail-page {{barMode ? 'page--bar' : ''}}">
+  <loading-state wx:if="{{loading}}" text="正在加载诉求详情…" />
+
+  <block wx:elif="{{error}}">
+    <view class="card error-card">
+      <empty-state
+        icon="😥"
+        title="诉求加载失败"
+        desc="{{errorMessage}}"
+        action="重新加载"
+        bind:action="onRetry"
+      />
+      <view class="error-back" bindtap="onBack">返回诉求列表</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 顶部概览 -->
+    <view class="card hero-card">
+      <view class="tag-group">
+        <view class="tag-item">
+          <status-tag text="{{appeal.statusText}}" tone="{{appeal.statusTone}}" />
+        </view>
+        <view class="tag-item">
+          <status-tag text="{{appeal.typeText}}" tone="{{appeal.typeTone}}" />
+        </view>
+        <view class="tag-item" wx:if="{{appeal.superviseCount > 0}}">
+          <status-tag text="{{appeal.superviseLabel}}" tone="warning" />
+        </view>
+      </view>
+      <view class="hero-card__title">{{appeal.title}}</view>
+      <view class="hero-card__no">诉求编号 {{appeal.appealNo}}</view>
+      <view class="hero-card__tip">
+        <text class="hero-card__tip-icon">💬</text>
+        <text class="flex-1">{{statusTip}}</text>
+      </view>
+    </view>
+
+    <view class="alert alert--warning" wx:if="{{appeal.status === 'REPLIED' && isOwner}}">
+      <text class="alert__icon">📩</text>
+      <text class="flex-1">物业已反馈处理结果，请确认是否办结；如仍有异议，可继续督办。</text>
+    </view>
+    <view class="alert alert--success" wx:if="{{appeal.status === 'COMPLETED'}}">
+      <text class="alert__icon">✅</text>
+      <text class="flex-1">该诉求已办结，感谢您的反馈与监督。</text>
+    </view>
+
+    <!-- 诉求信息 -->
+    <view class="card">
+      <view class="card-title">诉求信息</view>
+      <view class="info-row">
+        <text class="info-label">诉求类型</text>
+        <text class="info-value">{{appeal.typeText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">诉求分类</text>
+        <text class="info-value">{{appeal.category}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">关联房屋</text>
+        <text class="info-value info-value--strong">{{appeal.roomText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{isStaff}}">
+        <text class="info-label">提交业主</text>
+        <text class="info-value">{{appeal.ownerName}}<text wx:if="{{appeal.ownerPhone}}" class="muted"> · {{appeal.ownerPhone}}</text></text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">联系电话</text>
+        <view class="info-value">
+          <text>{{appeal.contactPhone}}</text>
+          <text class="call-link" wx:if="{{appeal.contactPhone}}" bindtap="onCall">📞 拨打</text>
+        </view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">提交时间</text>
+        <text class="info-value">{{appeal.createdFullText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{appeal.handlerName}}">
+        <text class="info-label">处理人</text>
+        <text class="info-value">{{appeal.handlerName}}</text>
+      </view>
+      <view class="info-row" wx:if="{{appeal.repliedAtText}}">
+        <text class="info-label">反馈时间</text>
+        <text class="info-value">{{appeal.repliedAtText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{appeal.completedAtText}}">
+        <text class="info-label">办结时间</text>
+        <text class="info-value">{{appeal.completedAtText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{appeal.superviseCount > 0}}">
+        <text class="info-label">督办次数</text>
+        <text class="info-value">{{appeal.superviseCount}} 次<text class="muted" wx:if="{{appeal.lastSupervisedAtText}}"> · 最近 {{appeal.lastSupervisedAtText}}</text></text>
+      </view>
+    </view>
+
+    <!-- 诉求内容 -->
+    <view class="card">
+      <view class="card-title">诉求内容</view>
+      <text class="desc-text">{{appeal.content}}</text>
+    </view>
+
+    <!-- 处理结果 -->
+    <view class="card result-card" wx:if="{{appeal.result}}">
+      <view class="card-title">处理结果</view>
+      <view class="result-card__meta">
+        <text>{{appeal.handlerName || '物业工作人员'}}</text>
+        <text wx:if="{{appeal.repliedAtText}}"> · {{appeal.repliedAtText}}</text>
+      </view>
+      <text class="desc-text">{{appeal.result}}</text>
+    </view>
+
+    <!-- 办理进度 -->
+    <view class="card">
+      <view class="card-title">办理进度</view>
+      <timeline items="{{timeline}}" />
+    </view>
+
+    <!-- 督办历史 -->
+    <view class="card">
+      <view class="card-title">
+        <text>督办历史</text>
+        <text class="card-title__extra" wx:if="{{appeal.superviseCount > 0}}">共 {{appeal.superviseCount}} 次</text>
+      </view>
+      <block wx:if="{{supervisions.length}}">
+        <view class="sup-item" wx:for="{{supervisions}}" wx:key="id">
+          <view class="sup-item__head">
+            <view class="sup-item__who">
+              <text class="sup-item__user">{{item.userName}}</text>
+              <text class="sup-item__role">{{item.roleText}}</text>
+            </view>
+            <text class="sup-item__time">{{item.createdText}}</text>
+          </view>
+          <text class="sup-item__reason">{{item.reason || '未填写督办说明'}}</text>
+        </view>
+      </block>
+      <view class="sup-empty" wx:else>暂无督办记录。如物业处理不及时，可在办结前发起督办。</view>
+    </view>
+  </block>
+
+  <!-- 吸底操作栏 -->
+  <view class="action-bar" wx:if="{{barMode === 'staff'}}">
+    <button
+      wx:if="{{canSupervise}}"
+      class="btn btn--outline action-bar__esc"
+      disabled="{{acting}}"
+      bindtap="onSuperviseTap"
+    >督办</button>
+    <button
+      wx:if="{{staffAction}}"
+      class="btn btn--primary btn--flex"
+      loading="{{acting && actionName === staffAction}}"
+      disabled="{{acting}}"
+      bindtap="onStaffPrimaryTap"
+    >{{staffActionLabel}}</button>
+  </view>
+
+  <view class="action-bar" wx:elif="{{barMode === 'owner'}}">
+    <button
+      class="btn btn--outline {{appeal.status === 'REPLIED' ? 'action-bar__esc' : 'btn--flex'}}"
+      disabled="{{acting}}"
+      bindtap="onSuperviseTap"
+    >督办</button>
+    <button
+      wx:if="{{appeal.status === 'REPLIED'}}"
+      class="btn btn--primary btn--flex"
+      loading="{{acting && actionName === 'complete'}}"
+      disabled="{{acting}}"
+      bindtap="onOwnerCompleteTap"
+    >确认办结</button>
+  </view>
+
+  <!-- 反馈处理结果弹层 -->
+  <view class="modal" wx:if="{{modal === 'reply'}}" catchtouchmove="noop" bindtap="closeModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">反馈处理结果</text>
+        <view class="modal__close" bindtap="closeModal">✕</view>
+      </view>
+      <view class="modal__desc">请填写处理结果与后续安排，提交后将通知业主确认办结。</view>
+      <textarea
+        class="form-textarea"
+        placeholder="例如：已联系维保单位更换门禁主机，测试刷卡开门正常。"
+        placeholder-class="input-placeholder"
+        maxlength="500"
+        value="{{replyResult}}"
+        data-field="replyResult"
+        bindinput="onModalInput"
+        auto-height="{{true}}"
+      ></textarea>
+      <view class="textarea-count">{{replyLen}}/500</view>
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="closeModal">取消</button>
+        <button
+          class="btn btn--primary btn--flex"
+          loading="{{acting && actionName === 'reply'}}"
+          disabled="{{acting}}"
+          bindtap="onReplyConfirm"
+        >提交反馈</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 督办弹层 -->
+  <view class="modal" wx:if="{{modal === 'supervise'}}" catchtouchmove="noop" bindtap="closeModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">督办诉求</text>
+        <view class="modal__close" bindtap="closeModal">✕</view>
+      </view>
+      <view class="modal__desc">督办将提醒物业尽快处理并记录督办次数；未办结前可多次督办。</view>
+      <textarea
+        class="form-textarea form-textarea--sm"
+        placeholder="{{supervisePlaceholder}}"
+        placeholder-class="input-placeholder"
+        maxlength="200"
+        value="{{superviseReason}}"
+        data-field="superviseReason"
+        bindinput="onModalInput"
+        auto-height="{{true}}"
+      ></textarea>
+      <view class="textarea-count">{{superviseLen}}/200</view>
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="closeModal">取消</button>
+        <button
+          class="btn btn--primary btn--flex"
+          loading="{{acting && actionName === 'supervise'}}"
+          disabled="{{acting}}"
+          bindtap="onSuperviseConfirm"
+        >确认督办</button>
+      </view>
+    </view>
+  </view>
+</view>

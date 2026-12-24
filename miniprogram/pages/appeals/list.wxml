@@ -1,0 +1,72 @@
+<view class="page appeals-page">
+  <view class="filter-bar">
+    <view class="filter-row">
+      <text class="filter-row__label">类型</text>
+      <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="chips">
+          <view
+            class="chip {{type === item.value ? 'chip--active' : ''}}"
+            wx:for="{{typeOptions}}"
+            wx:key="key"
+            data-value="{{item.value}}"
+            bindtap="onTypeTap"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="filter-row">
+      <text class="filter-row__label">状态</text>
+      <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="chips">
+          <view
+            class="chip {{status === item.value ? 'chip--active' : ''}}"
+            wx:for="{{statusOptions}}"
+            wx:key="key"
+            data-value="{{item.value}}"
+            bindtap="onStatusTap"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="filter-count" wx:if="{{list.length}}">
+    共 {{total}} 条诉求{{filtered ? ' · 已筛选' : ''}}
+  </view>
+
+  <loading-state wx:if="{{loading && !list.length}}" text="正在加载诉求记录…" />
+
+  <view wx:elif="{{error}}" class="card error-card">
+    <empty-state
+      icon="😥"
+      title="诉求加载失败"
+      desc="请检查网络连接后重试，或下拉刷新页面"
+      action="重新加载"
+      bind:action="onRetry"
+    />
+  </view>
+
+  <block wx:elif="{{!list.length}}">
+    <empty-state
+      icon="{{isStaff ? '📋' : '💬'}}"
+      title="{{filtered ? '没有符合条件的诉求' : isStaff ? '暂无诉求记录' : '还没有诉求记录'}}"
+      desc="{{filtered ? '试试切换类型或状态筛选，或查看全部诉求' : isStaff ? '业主提交诉求或投诉后会显示在这里' : '对物业服务有建议或问题？提交诉求，物业会及时跟进'}}"
+      action="{{filtered ? '查看全部诉求' : isOwner ? '提交诉求' : ''}}"
+      bind:action="onEmptyAction"
+    />
+  </block>
+
+  <block wx:else>
+    <appeal-card wx:for="{{list}}" wx:key="id" item="{{item}}" staff="{{isStaff}}" />
+    <load-more
+      loading="{{loadingMore}}"
+      finished="{{!hasMore}}"
+      error="{{moreError}}"
+      bind:retry="onLoadMoreRetry"
+      bind:more="onLoadMoreRetry"
+    />
+    <view class="list-count">共 {{total}} 条诉求</view>
+  </block>
+
+  <navigator wx:if="{{isOwner}}" class="fab" url="/pages/appeals/create" hover-class="fab--hover">＋ 提交诉求</navigator>
+</view>

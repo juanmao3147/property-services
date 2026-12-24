@@ -1,0 +1,201 @@
+<view class="page fund-page">
+  <loading-state wx:if="{{loading && !loaded}}" text="正在加载大修基金公示…" />
+
+  <view wx:elif="{{error}}" class="card error-card">
+    <empty-state
+      icon="😥"
+      title="公示数据加载失败"
+      desc="{{errorMessage}}"
+      action="重新加载"
+      bind:action="onRetry"
+    />
+  </view>
+
+  <block wx:elif="{{loaded}}">
+  <!-- 汇总 Hero -->
+  <view class="fund-hero">
+    <view class="fund-hero__orb"></view>
+    <view class="fund-hero__head">
+      <view class="fund-hero__head-left">
+        <view class="fund-hero__kicker">🏦 住宅专项维修资金</view>
+        <view class="fund-hero__title">大修基金公示</view>
+      </view>
+      <view class="fund-hero__badge {{summary.balanced ? 'fund-hero__badge--ok' : 'fund-hero__badge--bad'}}">
+        {{summary.balanced ? '✓ 账实相符' : '! 账目不平'}}
+      </view>
+    </view>
+    <view class="fund-hero__scope">📌 {{scopeText}} · 数据校验 {{checkedAtText || '—'}}</view>
+    <view class="fund-hero__balance">
+      <text class="fund-hero__balance-label">当前余额（元）</text>
+      <view class="fund-hero__balance-value"><text class="fund-hero__yen">¥</text>{{summary.balanceText}}</view>
+    </view>
+    <view class="fund-hero__grid">
+      <view class="fund-hero__cell">
+        <text class="fund-hero__cell-label">缴存合计</text>
+        <text class="fund-hero__cell-value">¥{{summary.depositTotalText}}</text>
+        <text class="fund-hero__cell-sub">{{summary.depositCount}} 笔缴存</text>
+      </view>
+      <view class="fund-hero__cell">
+        <text class="fund-hero__cell-label">支出合计</text>
+        <text class="fund-hero__cell-value">¥{{summary.expenditureTotalText}}</text>
+        <text class="fund-hero__cell-sub">{{summary.expenditureCount}} 笔支出</text>
+      </view>
+    </view>
+    <view class="fund-formula">
+      <text class="fund-formula__text">缴存 {{summary.depositTotalText}} − 支出 {{summary.expenditureTotalText}} = 余额 {{summary.balanceText}}</text>
+      <text class="fund-formula__diff {{summary.balanced ? '' : 'fund-formula__diff--bad'}}">差额 ¥{{summary.differenceText}} · {{summary.balanced ? '校验通过' : '请核对台账'}}</text>
+    </view>
+  </view>
+
+  <!-- 免登录提示 -->
+  <view class="public-tip" wx:if="{{!loggedIn}}">
+    <text class="public-tip__icon">🔓</text>
+    <view class="public-tip__body">
+      <text class="public-tip__title">公开公示 · 免登录查看</text>
+      <text class="public-tip__desc">登录后将优先展示您所在小区的基金数据</text>
+    </view>
+    <view class="public-tip__btn" bindtap="onLoginTap">去登录</view>
+  </view>
+
+    <!-- 楼栋台账 -->
+    <view class="section">
+      <view class="section-head">
+        <view>
+          <text class="section-title">🏢 楼栋基金台账</text>
+          <view class="section-sub">点击楼栋，查看该楼栋的缴存与支出明细</view>
+        </view>
+      </view>
+
+      <block wx:if="{{buildings.length}}">
+        <view class="scope-chips">
+          <view class="scope-chip {{selectedBuildingId === 0 ? 'scope-chip--active' : ''}}" data-id="0" bindtap="onSelectBuilding">全部楼栋</view>
+        </view>
+        <view class="building-list">
+          <view
+            class="building-card {{selectedBuildingId === item.buildingId ? 'building-card--active' : ''}}"
+            wx:for="{{buildings}}"
+            wx:key="buildingId"
+            data-id="{{item.buildingId}}"
+            bindtap="onSelectBuilding"
+            hover-class="building-card--hover"
+          >
+            <view class="building-card__head">
+              <view class="building-card__name-wrap">
+                <text class="building-card__name">{{item.buildingName}}</text>
+                <text class="building-card__community" wx:if="{{!communityId}}">{{item.communityName}}</text>
+              </view>
+              <status-tag text="{{item.balanced ? '台账平衡' : '台账不平'}}" tone="{{item.balanceTone}}" size="sm" />
+            </view>
+            <view class="building-card__balance">
+              <text class="building-card__balance-label">余额</text>
+              <text class="building-card__balance-value">¥{{item.balanceText}}</text>
+            </view>
+            <view class="building-card__meta">
+              <text class="building-card__meta-line">缴存 ¥{{item.depositTotalText}} · {{item.depositCount}} 笔</text>
+              <text class="building-card__meta-line">支出 ¥{{item.expenditureTotalText}} · {{item.expenditureCount}} 笔</text>
+            </view>
+            <view class="building-card__foot">
+              <text wx:if="{{item.balanced}}">✓ 缴存 − 支出 = 余额 · 差额 ¥{{item.differenceText}}</text>
+              <text wx:else class="text-danger">⚠ 差额 ¥{{item.differenceText}}，请核对台账</text>
+              <text class="building-card__select">{{selectedBuildingId === item.buildingId ? '当前查看 ✓' : '查看明细 ›'}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      <empty-state wx:else icon="🏢" title="暂无大修基金公示数据" desc="物业登记缴存或支出流水后，将在此按楼栋公示" />
+    </view>
+
+    <view class="fund-switching" wx:if="{{switching}}">
+      <view class="spinner spinner--sm"></view>
+      <text>正在切换楼栋明细…</text>
+    </view>
+
+    <!-- 缴存流水 -->
+    <view class="section">
+      <view class="section-head">
+        <view>
+          <text class="section-title">💰 缴存流水</text>
+          <view class="section-sub">{{scopeText}} · 共 {{deposits.length}} 笔</view>
+        </view>
+      </view>
+      <view class="card flow-card" wx:if="{{deposits.length}}">
+        <view class="flow-item" wx:for="{{deposits}}" wx:key="id">
+          <view class="flow-item__head">
+            <view class="flow-item__title-wrap">
+              <text class="flow-item__title">{{item.depositorName}}</text>
+              <text class="flow-item__room" wx:if="{{item.roomNo}}">{{item.roomNo}}</text>
+            </view>
+            <text class="flow-item__amount flow-item__amount--in">+ ¥{{item.amountText}}</text>
+          </view>
+          <view class="flow-item__meta">
+            <text class="flow-item__meta-item">🏢 {{item.buildingName}}</text>
+            <text class="flow-item__meta-item">📅 {{item.dateText}}</text>
+            <text class="flow-item__meta-item" wx:if="{{item.voucherNo}}">🧾 {{item.voucherNo}}</text>
+            <text class="flow-item__meta-item" wx:if="{{item.createdByName}}">✍️ {{item.createdByName}} 登记</text>
+          </view>
+          <text class="flow-item__remark" wx:if="{{item.remark}}">{{item.remark}}</text>
+        </view>
+      </view>
+      <empty-state wx:else icon="💰" title="暂无缴存流水" desc="当前范围内的缴存记录会显示在这里" />
+    </view>
+
+    <!-- 支出流水 -->
+    <view class="section">
+      <view class="section-head">
+        <view>
+          <text class="section-title">🧰 支出流水</text>
+          <view class="section-sub">{{scopeText}} · 共 {{expenditures.length}} 笔</view>
+        </view>
+      </view>
+      <view class="card flow-card" wx:if="{{expenditures.length}}">
+        <view class="flow-item" wx:for="{{expenditures}}" wx:key="id">
+          <view class="flow-item__head">
+            <view class="flow-item__title-wrap">
+              <text class="flow-item__title">{{item.projectName}}</text>
+            </view>
+            <text class="flow-item__amount flow-item__amount--out">− ¥{{item.amountText}}</text>
+          </view>
+          <view class="flow-item__meta">
+            <text class="flow-item__meta-item">🏢 {{item.buildingName}}</text>
+            <text class="flow-item__meta-item">📅 {{item.dateText}}</text>
+            <text class="flow-item__meta-item" wx:if="{{item.voucherNo}}">🧾 {{item.voucherNo}}</text>
+          </view>
+          <text class="flow-item__supplier" wx:if="{{item.supplier}}">供应商：{{item.supplier}}</text>
+          <text class="flow-item__remark" wx:if="{{item.description}}">{{item.description}}</text>
+        </view>
+      </view>
+      <empty-state wx:else icon="🧰" title="暂无支出流水" desc="当前范围内的支出记录会显示在这里" />
+    </view>
+
+    <!-- 公示信息 -->
+    <view class="card info-card">
+      <view class="card-title">公示信息</view>
+      <view class="info-row">
+        <text class="info-label">公示范围</text>
+        <text class="info-value">{{scopeText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">校验时间</text>
+        <text class="info-value">{{checkedAtText || '—'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">核对公式</text>
+        <text class="info-value">缴存合计 − 支出合计 = 余额</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">当前差额</text>
+        <text class="info-value {{summary.balanced ? '' : 'text-danger'}}">{{summary.differenceText}} 元（{{summary.balanced ? '账实相符' : '账目不平，请核对'}}）</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">判定标准</text>
+        <text class="info-value">差额绝对值小于 0.005 元，判定为账实相符</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">公示说明</text>
+        <text class="info-value">大修基金（住宅专项维修资金）属于全体业主共有，专款专用。本公示数据来源于物业基金台账流水，按楼栋实时汇总；如有疑问，请联系物业服务中心核对。</text>
+      </view>
+    </view>
+
+    <view class="fund-foot">数据来自物业大修基金台账 · 邻里家</view>
+  </block>
+</view>

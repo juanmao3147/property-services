@@ -1,0 +1,200 @@
+.bills-page {
+  padding-top: 20rpx;
+}
+
+/* ---------------- 费用概览 ---------------- */
+
+.bill-summary {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  padding: 28rpx 30rpx 26rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(140deg, #0d8063 0%, #0f8a6c 48%, #17a583 100%);
+  color: #ffffff;
+  box-shadow: 0 14rpx 36rpx rgba(15, 138, 108, 0.24);
+}
+
+.bill-summary__orb {
+  position: absolute;
+  right: -80rpx;
+  top: -100rpx;
+  width: 300rpx;
+  height: 300rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.02));
+  pointer-events: none;
+}
+
+.bill-summary__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bill-summary__title {
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.bill-summary__tag {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(255, 255, 255, 0.18);
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.bill-summary__main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  margin-top: 22rpx;
+}
+
+.bill-summary__col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bill-summary__divider {
+  width: 1rpx;
+  margin: 6rpx 24rpx;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.bill-summary__label {
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.bill-summary__amount {
+  margin-top: 4rpx;
+  font-size: 46rpx;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.5rpx;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-summary__amount--warn {
+  color: #ffe2b6;
+}
+
+.bill-summary__yen {
+  margin-right: 4rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.bill-summary__count {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.staff-note {
+  margin-bottom: 16rpx;
+  padding: 16rpx 22rpx;
+  font-size: 24rpx;
+}
+
+.summary-fail {
+  margin-bottom: 16rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 16rpx;
+  background: #fff6e8;
+  border: 1rpx solid #f8e5c8;
+  color: #8a5a1c;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.summary-fail__link {
+  color: #0a6b53;
+  font-weight: 600;
+}
+
+/* ---------------- 筛选 ---------------- */
+
+.bill-filter-row {
+  display: flex;
+  align-items: center;
+  margin-top: 2rpx;
+}
+
+.bill-filter-row .chips-scroll {
+  flex: 1;
+  min-width: 0;
+}
+
+.period-picker {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 62rpx;
+  margin-left: 12rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  border: 2rpx solid #e4ede9;
+  color: #5b6e68;
+  font-size: 23rpx;
+  line-height: 1;
+}
+
+.period-picker--active {
+  background: #e6f4ef;
+  border-color: #0f8a6c;
+  color: #0b7a5f;
+  font-weight: 600;
+}
+
+.period-picker__icon {
+  margin-right: 6rpx;
+  font-size: 22rpx;
+}
+
+.period-picker__text {
+  max-width: 150rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.period-picker__arrow {
+  margin-left: 6rpx;
+  font-size: 20rpx;
+  color: #93a49e;
+}
+
+.bill-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rpx 4rpx 10rpx;
+}
+
+.bill-list-head .filter-count {
+  padding: 0;
+  text-align: left;
+}
+
+.bill-reset {
+  padding: 6rpx 8rpx 6rpx 20rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #0f8a6c;
+}
