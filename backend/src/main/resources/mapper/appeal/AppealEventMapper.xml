@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.appeal.mapper.AppealEventMapper">
+
+    <resultMap id="AppealEventMap" type="com.community.property.appeal.entity.AppealEvent">
+        <id property="id" column="id"/>
+        <result property="appealId" column="appeal_id"/>
+        <result property="eventType" column="event_type"/>
+        <result property="description" column="description"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="operatorName" column="operator_name"/>
+        <result property="operatorRole" column="operator_role"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="EventColumns">
+        id, appeal_id, event_type, description, operator_id, operator_name, operator_role, created_at
+    </sql>
+
+    <insert id="insert" parameterType="com.community.property.appeal.entity.AppealEvent"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO appeal_events (appeal_id, event_type, description, operator_id, operator_name, operator_role, created_at)
+        VALUES (#{appealId}, #{eventType}, #{description}, #{operatorId}, #{operatorName}, #{operatorRole},
+                COALESCE(#{createdAt}, NOW()))
+    </insert>
+
+    <select id="findByAppealId" resultMap="AppealEventMap">
+        SELECT <include refid="EventColumns"/>
+        FROM appeal_events
+        WHERE appeal_id = #{appealId}
+        ORDER BY created_at ASC, id ASC
+    </select>
+
+</mapper>

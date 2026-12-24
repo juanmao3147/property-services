@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.appeal.mapper.AppealMapper">
+
+    <resultMap id="AppealMap" type="com.community.property.appeal.entity.Appeal">
+        <id property="id" column="id"/>
+        <result property="appealNo" column="appeal_no"/>
+        <result property="communityId" column="community_id"/>
+        <result property="communityName" column="community_name"/>
+        <result property="buildingId" column="building_id"/>
+        <result property="buildingName" column="building_name"/>
+        <result property="roomId" column="room_id"/>
+        <result property="roomNo" column="room_no"/>
+        <result property="ownerUserId" column="owner_user_id"/>
+        <result property="ownerName" column="owner_name"/>
+        <result property="ownerPhone" column="owner_phone"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="type" column="type"/>
+        <result property="category" column="category"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="handlerId" column="handler_id"/>
+        <result property="handlerName" column="handler_name"/>
+        <result property="result" column="result"/>
+        <result property="repliedAt" column="replied_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="superviseCount" column="supervise_count"/>
+        <result property="lastSupervisedAt" column="last_supervised_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="AppealColumns">
+        a.id, a.appeal_no, a.community_id, c.name AS community_name,
+        a.building_id, b.name AS building_name, a.room_id, r.room_no,
+        a.owner_user_id,
+        COALESCE(NULLIF(o.real_name, ''), NULLIF(o.nickname, ''), o.username) AS owner_name,
+        o.phone AS owner_phone,
+        a.contact_phone, a.type, a.category, a.title, a.content, a.status,
+        a.handler_id, a.handler_name, a.result, a.replied_at, a.completed_at,
+        a.supervise_count, a.last_supervised_at, a.created_at, a.updated_at
+    </sql>
+
+    <sql id="AppealFrom">
+        FROM appeals a
+        LEFT JOIN communities c ON c.id = a.community_id
+        LEFT JOIN buildings b ON b.id = a.building_id
+        LEFT JOIN rooms r ON r.id = a.room_id
+        LEFT JOIN users o ON o.id = a.owner_user_id
+    </sql>
+
+    <sql id="PageWhere">
+        <where>
+            <if test="ownerUserId != null">
+                AND a.owner_user_id = #{ownerUserId}
+            </if>
+            <if test="q.type != null">
+                AND a.type = #{q.type}
+            </if>
+            <if test="q.category != null">
+                AND a.category = #{q.category}
+            </if>
+            <if test="q.status != null">
+                AND a.status = #{q.status}
+            </if>
+            <if test="q.communityId != null">
+                AND a.community_id = #{q.communityId}
+            </if>
+            <if test="q.keyword != null">
+                AND (
+                    a.appeal_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR a.title LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR o.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR o.nickname LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR o.username LIKE CONCAT('%', #{q.keyword}, '%')
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultMap="AppealMap">
+        SELECT <include refid="AppealColumns"/>
+        <include refid="AppealFrom"/>
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="AppealMap">
+        SELECT <include refid="AppealColumns"/>
+        <include refid="AppealFrom"/>
+        <include refid="PageWhere"/>
+        ORDER BY a.created_at DESC, a.id DESC
+        LIMIT #{q.offset}, #{q.safeSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        <include refid="AppealFrom"/>
+        <include refid="PageWhere"/>
+    </select>
+
+    <select id="findRoomById" resultType="com.community.property.appeal.entity.RoomRef">
+        SELECT id, community_id, building_id, owner_user_id
+        FROM rooms
+        WHERE id = #{roomId}
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.appeal.entity.Appeal"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO appeals (appeal_no, community_id, building_id, room_id, owner_user_id, type, category,
+                             title, content, contact_phone, status, handler_id, handler_name, result,
+                             replied_at, completed_at, supervise_count, last_supervised_at, created_at, updated_at)
+        VALUES (#{appealNo}, #{communityId}, #{buildingId}, #{roomId}, #{ownerUserId}, #{type}, #{category},
+                #{title}, #{content}, #{contactPhone}, #{status}, #{handlerId}, #{handlerName}, #{result},
+                #{repliedAt}, #{completedAt}, COALESCE(#{superviseCount}, 0), #{lastSupervisedAt},
+                COALESCE(#{createdAt}, NOW()), COALESCE(#{updatedAt}, NOW()))
+    </insert>
+
+    <update id="updateAppealNo">
+        UPDATE appeals
+        SET appeal_no = #{appealNo}, updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="accept">
+        UPDATE appeals
+        SET status = 'ACCEPTED', handler_id = #{handlerId}, handler_name = #{handlerName}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="startProcessing">
+        UPDATE appeals
+        SET status = 'PROCESSING', updated_at = #{now}
+        WHERE id = #{id} AND status = 'ACCEPTED'
+    </update>
+
+    <update id="reply">
+        UPDATE appeals
+        SET status = 'REPLIED', result = #{result}, replied_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'PROCESSING'
+    </update>
+
+    <update id="complete">
+        UPDATE appeals
+        SET status = 'COMPLETED', completed_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'REPLIED'
+    </update>
+
+    <update id="supervise">
+        UPDATE appeals
+        SET supervise_count = supervise_count + 1,
+            last_supervised_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id} AND status &lt;&gt; 'COMPLETED'
+    </update>
+
+</mapper>
