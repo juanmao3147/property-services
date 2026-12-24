@@ -1,7 +1,7 @@
 package com.community.property.billing.mapper;
 
-import com.community.property.billing.dto.BuildingRef;
-import com.community.property.billing.dto.UserRef;
+import com.community.property.billing.dto.BillingBuildingRef;
+import com.community.property.billing.dto.BillingUserRef;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,7 +13,7 @@ public interface BillingRefMapper {
 
     String selectCommunityName(@Param("id") Long id);
 
-    BuildingRef selectBuilding(@Param("id") Long id);
+    BillingBuildingRef selectBuilding(@Param("id") Long id);
 
-    UserRef selectUser(@Param("id") Long id);
+    BillingUserRef selectUser(@Param("id") Long id);
 }
