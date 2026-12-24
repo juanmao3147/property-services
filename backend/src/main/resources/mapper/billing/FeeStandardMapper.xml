@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.billing.mapper.FeeStandardMapper">
+
+    <sql id="VoColumns">
+        fs.id, fs.community_id, c.name AS community_name, fs.fee_type, fs.name,
+        fs.unit_price, fs.unit, fs.effective_date, fs.status, fs.created_at, fs.updated_at
+    </sql>
+
+    <select id="selectVoList" resultType="com.community.property.billing.dto.FeeStandardVO">
+        SELECT <include refid="VoColumns"/>
+        FROM fee_standards fs
+        JOIN communities c ON c.id = fs.community_id
+        <where>
+            <if test="communityId != null">
+                AND fs.community_id = #{communityId}
+            </if>
+        </where>
+        ORDER BY fs.created_at DESC, fs.id DESC
+    </select>
+
+    <select id="selectVoById" resultType="com.community.property.billing.dto.FeeStandardVO">
+        SELECT <include refid="VoColumns"/>
+        FROM fee_standards fs
+        JOIN communities c ON c.id = fs.community_id
+        WHERE fs.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="com.community.property.billing.entity.FeeStandard">
+        SELECT id, community_id, fee_type, name, unit_price, unit, effective_date, status,
+               created_at, updated_at
+        FROM fee_standards
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByCommunityAndType" resultType="com.community.property.billing.entity.FeeStandard">
+        SELECT id, community_id, fee_type, name, unit_price, unit, effective_date, status,
+               created_at, updated_at
+        FROM fee_standards
+        WHERE community_id = #{communityId} AND fee_type = #{feeType}
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.billing.entity.FeeStandard"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fee_standards (community_id, fee_type, name, unit_price, unit, effective_date, status)
+        VALUES (#{communityId}, #{feeType}, #{name}, #{unitPrice}, #{unit}, #{effectiveDate}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.community.property.billing.entity.FeeStandard">
+        UPDATE fee_standards
+        SET name = #{name},
+            unit_price = #{unitPrice},
+            unit = #{unit},
+            effective_date = #{effectiveDate},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.billing.mapper.ParkingSpaceMapper">
+
+    <sql id="VoColumns">
+        ps.id, ps.community_id, c.name AS community_name, ps.building_id, b.name AS building_name,
+        ps.space_no, ps.owner_user_id, u.real_name AS owner_name, ps.plate_number, ps.status,
+        ps.created_at, ps.updated_at
+    </sql>
+
+    <sql id="VoFrom">
+        FROM parking_spaces ps
+        JOIN communities c ON c.id = ps.community_id
+        LEFT JOIN buildings b ON b.id = ps.building_id
+        LEFT JOIN users u ON u.id = ps.owner_user_id
+    </sql>
+
+    <select id="selectVoList" resultType="com.community.property.billing.dto.ParkingSpaceVO">
+        SELECT <include refid="VoColumns"/>
+        <include refid="VoFrom"/>
+        <where>
+            <if test="communityId != null">
+                AND ps.community_id = #{communityId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (ps.space_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR ps.plate_number LIKE CONCAT('%', #{keyword}, '%')
+                    OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY ps.created_at DESC, ps.id DESC
+    </select>
+
+    <select id="selectVoById" resultType="com.community.property.billing.dto.ParkingSpaceVO">
+        SELECT <include refid="VoColumns"/>
+        <include refid="VoFrom"/>
+        WHERE ps.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="com.community.property.billing.entity.ParkingSpace">
+        SELECT id, community_id, building_id, space_no, owner_user_id, plate_number, status,
+               created_at, updated_at
+        FROM parking_spaces
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByCommunityAndSpaceNo" resultType="com.community.property.billing.entity.ParkingSpace">
+        SELECT id, community_id, building_id, space_no, owner_user_id, plate_number, status,
+               created_at, updated_at
+        FROM parking_spaces
+        WHERE community_id = #{communityId} AND space_no = #{spaceNo}
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.billing.entity.ParkingSpace"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_spaces (community_id, building_id, space_no, owner_user_id, plate_number, status)
+        VALUES (#{communityId}, #{buildingId}, #{spaceNo}, #{ownerUserId}, #{plateNumber}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.community.property.billing.entity.ParkingSpace">
+        UPDATE parking_spaces
+        SET community_id = #{communityId},
+            building_id = #{buildingId},
+            space_no = #{spaceNo},
+            owner_user_id = #{ownerUserId},
+            plate_number = #{plateNumber},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM parking_spaces WHERE id = #{id}
+    </delete>
+
+    <select id="countBillsBySpaceId" resultType="long">
+        SELECT COUNT(*) FROM bills WHERE parking_space_id = #{spaceId}
+    </select>
+
+</mapper>
