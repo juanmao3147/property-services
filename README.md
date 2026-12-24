@@ -38,7 +38,7 @@
 | 后端 | Java 17、Spring Boot 3.3、Spring MVC、Spring Security、MyBatis 3、Flyway、JJWT、Bean Validation |
 | 数据库 | MySQL 8.4，podman 容器（`property-services-mysql`，宿主机 3307 → 容器 3306）；Flyway V1 建 **21 张业务表** + V2 演示种子 |
 | 部署 | podman / Docker 镜像、Nginx、静态产物；GitHub Actions CI/CD |
-| 测试 | JUnit 5 + MockMvc + MySQL 集成测试（167 项）、跨模块 API 验收（Node，107 场景 / 2233 断言）、Playwright、500 并发压测脚本 |
+| 测试 | JUnit 5 + MockMvc + MySQL 集成测试（167 项）、跨模块 API 验收（Node，107 场景 / 2233 断言）、Playwright E2E（19 条）、500 并发压测（p97.5 812ms / 0 错误） |
 | 工具 | 微信开发者工具、Maven 3.9、Node 22+、gh CLI、Git worktree |
 
 ## 系统架构
@@ -90,9 +90,11 @@ property-services/
 ├── scripts/                 start-db / acceptance-api / perf-test / deploy-podman 辅助脚本
 ├── tests/
 │   ├── api/                 跨模块 API 验收（零依赖 Node；107 场景 / 2233 断言）
+│   ├── e2e/                 管理端 Playwright E2E（19 条，独立 UI 库 + preview；真实截图）
 │   └── performance/         500 并发压测脚本（load-test.mjs）与说明
 ├── docs/                    需求、架构、API、测试报告、演示脚本、小程序指南、部署与协作记录
-│   └── screenshots/         管理端真实截图（QA UI 归档；admin-*.png）
+│   ├── performance/         500 并发压测原始结果（baseline/cache-sync/final/peak）
+│   └── screenshots/         管理端真实截图（19 张；admin-*.png）
 └── .github/workflows/       ci.yml / cd.yml / pr-gate.yml（CI、CD、PR 自动审批门禁）
 ```
 
@@ -123,10 +125,16 @@ npm run dev -- --port 5173
 # 默认 mock 登录页可选 5 个演示身份（业主/物业/管理员）
 node miniprogram/scripts/validate-miniprogram.mjs   # 静态校验（CI 同款）
 
-# 5) podman 全栈 Compose（可选，与本地方式二选一）
+# 5) podman 全栈 Compose（可选；独立数据卷与 8088/18080 端口，可与本地方式并存）
 cp deploy/.env.example deploy/.env
 bash scripts/deploy-podman.sh up
 # 管理端 http://127.0.0.1:8088 ；后端调试 http://127.0.0.1:18080/api/health
+
+# 6) 自动化验收（详见 docs/TEST_REPORT.md）
+cd backend && DB_NAME=property_services_test_qa mvn -B -ntp test   # 后端 167 项
+cd .. && bash scripts/acceptance-api.sh                           # 跨模块 API 107 场景/2233 断言（独立 18082 库）
+bash tests/e2e/run-e2e.sh                                         # Playwright E2E 19 条 + 截图 + 页面耗时（独立 UI 库/4184）
+bash scripts/perf-test.sh                                         # 500 并发压测（独立 18081 库）
 ```
 
 **端口速查**：本地后端 **8080** · 管理端开发 **5173** · 管理端预览 **4173** · 全栈 Compose 管理端 **8088**（后端调试 18080）· MySQL **3307**。API 验收使用独立 **18082**（库 `property_services_e2e`）、性能压测使用独立 **18081**（库 `property_services_perf`），不占用演示端口。
@@ -144,7 +152,7 @@ bash scripts/deploy-podman.sh up
 
 ## 界面截图
 
-> 以下截图由 QA UI 工作线生成并归档到 `docs/screenshots/`（约定文件名 `admin-*.png`）。若检出时该目录尚未出现，以 QA UI PR 合入后的最终截图为准。截图取自真实 8080 后端 + 管理端，**为 seed 快照，业务操作后数值会变化**。
+> 以下 19 张截图由 QA UI 工作线通过 Playwright 在真实管理端页面抓取并归档到 `docs/screenshots/`（1440×900；14 张标准 + 5 张可选）。截图来自**独立 UI 验收库**（`property_services_ui`），含验收过程中新建的公告/报修/账单/基金流水等测试数据，因此部分数值与 seed 初始快照略有差异；业务操作后页面数值也会变化。完整清单与说明见 [tests/e2e/README.md](tests/e2e/README.md) §5 与 [TEST_REPORT.md](docs/TEST_REPORT.md) §6.4。
 
 ![管理端数据看板（真实数据）](docs/screenshots/admin-dashboard.png)
 
@@ -175,27 +183,33 @@ bash scripts/deploy-podman.sh up
 
 ## 质量与工程化
 
-- **CI**（`.github/workflows/ci.yml`）：后端 MySQL 集成测试 + 打包；管理端 type-check/build；小程序静态校验。已合并的 15 个 PR 均为 3/3 SUCCESS。
-- **CD**（`.github/workflows/cd.yml`）：main 分支构建镜像并推送 GHCR，产出交付物；支持目标主机部署脚本。
-- **PR 自动门禁**（`.github/workflows/pr-gate.yml`）：CI 全绿后由 `gh pr review --approve` 审批，并 `gh pr merge --squash` 自动合并；#15 起合并后显式触发 CD。
-- **分支规范**：`feat/*`、`fix/*`、`chore/*`、`docs/*`、`test/*`；Conventional Commits；小步 PR，可独立验收。
-- **测试结果（2026-12-25；`main` @ `9d78c76`，测试/API 在 `478e1f5` 复跑，#15 仅 CI 工作流）**：
+- **CI**（`.github/workflows/ci.yml`）：后端 MySQL 集成测试 + 打包；管理端 type-check/build；小程序静态校验。所有已合并 PR 的启用 job 均 SUCCESS。
+- **CD**（`.github/workflows/cd.yml`）：构建 release bundle（jar/dist/小程序源码/deploy/scripts）并推送后端/管理端镜像到 GHCR（`:latest`、`:main`、`:sha-<commit>`）；最终 `main a1c1946` 的 CD run `51644714107` 三个 job 全绿。
+- **PR 自动门禁**（`.github/workflows/pr-gate.yml`）：CI 全绿后由 `gh pr review --approve` 审批，并 `gh pr merge --squash --delete-branch` 自动合并；#15 起合并后 `gh workflow run cd.yml` 显式触发 CD；#19 放行 `perf/*`、`ci/*` 分支。
+- **分支规范**：`feat/*`、`fix/*`、`chore/*`、`docs/*`、`test/*`、`perf/*`、`ci/*`；Conventional Commits；小步 PR，可独立验收（PR #1–#21 及收尾 PR，见 [COLLABORATION.md](docs/COLLABORATION.md)）。
+- **测试结果（2026-12-25；`main` @ `a1c1946`）**：
   - 后端集成测试 **167 / 167**（0 failures / 0 errors，BUILD SUCCESS）；
   - 跨模块 API 验收 **107 / 107 场景、2233 条断言**（独立 e2e 库 + 18082 端口）；
-  - 小程序静态校验通过：**16 页面 / 8 组件 / 27 JSON / 33 JS / 24 WXML / 25 WXSS / 10 tab 图标**；页面级真实后端 harness **110 项 + 14 项**通过；
-  - 管理端核心：`npm run type-check` / `npm run build` 通过；Playwright 真实登录/看板 12 图/权限/响应式通过；业务页面（task-10/11）进行中；
-  - **UI E2E 与 500 并发压测待 Lead 执行后补充**，见 [TEST_REPORT.md](docs/TEST_REPORT.md) §6（当前不宣称性能达标）。
+  - 管理端 19 条 Playwright E2E **19/19 通过**（0 console error，81.7s；独立 UI 库 + 4184 preview）；10 个核心页面 × 3 轮跳转 p50 301ms、**p97.5 344.5ms**、max 362ms；登录→看板 p50 390.2ms；
+  - **500 并发压测通过**：87,724 请求 / 60s、吞吐 **1439.18 req/s**、p50 162.6ms、**p97.5 812.34ms**、p99 1062.29ms、**max 2575.48ms**、错误率 **0%**；高峰场景（思考 30ms）p97.5 854.38ms / max 2044.19ms / 0 错误；
+  - 小程序静态校验：**16 页面 / 8 组件 / 27 JSON / 33 JS / 24 WXML / 25 WXSS / 10 tab 图标**；页面级真实后端 harness **110 项 + 14 项**通过；
+  - podman 全栈 Compose 实测通过（3 容器；管理端/登录/看板经 Nginx 均 200）；CD 交付物与 GHCR 镜像推送成功；
+  - 原始数据：[docs/TEST_REPORT.md](docs/TEST_REPORT.md)（§2–§6）、[docs/performance/](docs/performance/)、[tests/e2e/README.md](tests/e2e/README.md)。
 - **安全**：JWT + BCrypt；`@PreAuthorize` + 服务层归属校验；审计脱敏；密码/密钥环境变量注入；CORS 白名单；SQL 全部参数化（MyBatis `#{}`）。
 
 ## 验收状态与已知限制
 
-- ✅ **已通过**：后端 167 项集成测试；跨模块 API 验收 107/2233；小程序静态校验与页面级 harness；管理端核心构建/真实看板/权限/响应式；15 个 PR 全部 CI 通过并自动审批合并；`BuildingRef` 别名冲突已修复（#10）。
-- ⏳ **待完成（不宣称通过）**：
-  - UI E2E、基础页面响应/跳转 p95/p97.5、500 并发压测、podman 全栈 Compose 实测 → 由 Lead 执行后补 [TEST_REPORT.md](docs/TEST_REPORT.md) §6；
-  - 管理端业务页面（公告/基础信息/用户、报修/诉求/费用/基金/审计）→ admin-community / admin-ops（task-10/11）进行中，`main` 当前对应路由为占位页；
-  - 微信开发者工具**编译级验证未完成**（IDE 服务端口/授权/扫码需人工）→ 当前仅完成静态校验 + 页面级真实后端联调，按 [MINIPROGRAM.md](docs/MINIPROGRAM.md) 导入复验；
-  - 报修图片上传未实现（图片字段仅展示）；缴费为模拟登记（不接真实支付）；真实微信登录/订阅消息需真实 AppID/Secret/模板，未联调。
-- ⚠️ 演示库会被联调/验收操作写入：演示或验收前按 [DEMO.md](docs/DEMO.md) §1.2 重置（seed 快照见 §1.3）；Dashboard 示例与截图均为 seed 快照，操作后数值变化。
+- ✅ **已通过（本地验收环境）**：
+  - 后端 167 项集成测试；跨模块 API 验收 107 场景 / 2233 断言；
+  - 管理端全部页面构建 + 19 条 Playwright E2E（登录/RBAC、看板、公告/基础信息/用户、报修闭环/重办/SLA、诉求督办、账单生成/逾期/缴费、基金登记/对账、审计）+ 19 张真实截图；基础页面跳转 p97.5 344.5ms；
+  - 500 并发压测：p97.5 812.34ms、max 2575.48ms、0 错误、1439.18 req/s；高峰场景同样通过；
+  - 小程序静态校验 + 页面级真实后端 harness（110 + 14 项）；
+  - podman MySQL 容器、全栈 Compose、CD 交付物与 GHCR 镜像；PR #1–#21 等均经 CI + `gh` 自动审批合并；`BuildingRef` 冲突已修复并回归。
+- ⏳ **未完成 / 上线前人工待办（不宣称通过）**：
+  - 微信开发者工具**编译级验证未完成**（IDE 服务端口/授权/扫码需人工；本会话已安装并尝试，限制见 [MINIPROGRAM.md](docs/MINIPROGRAM.md) §8）→ 当前仅静态校验 + 页面级真实后端联调；
+  - 真实微信登录（`jscode2session`）与订阅消息需真实 AppID/Secret/模板，未真实联调；默认 mock 模式；
+  - 报修图片上传未实现（图片字段仅展示）；缴费为模拟登记（不接真实支付）；生产主机 SSH 自动部署未配置（CD 已交付镜像/产物）。
+- ⚠️ 演示/验收数据：API/性能/E2E 各用独立库，不触碰演示库；演示库会被联调写入，演示前按 [DEMO.md](docs/DEMO.md) §1.2 重置（seed 快照见 §1.3）。`docs/screenshots/` 为独立 UI 验收库真实快照（含验收新增数据），数值与 seed 略有差异属正常。
 
 ## 许可
 

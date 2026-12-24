@@ -1,8 +1,8 @@
 # 演示脚本与验收清单（10–15 分钟）
 
-> 适用版本：`main` @ `9d78c76`（PR #1–#15 已合入；#15 仅 CI 工作流）。配套 [TEST_REPORT.md](TEST_REPORT.md)。
-> **前置说明**：管理端业务页面（公告、楼栋/房屋、住户、报修、诉求、费用、基金、审计）由 `task-10` / `task-11`（admin-community / admin-ops）交付。截至本文档定稿，这两个工作线尚在进行中；若检出时页面 PR 尚未合入，对应路由仍为占位页，请先合入页面 PR 再按本脚本演示（登录、看板与 `admin-403` 已可用）。
-> **截图说明**：本文引用的 `docs/screenshots/admin-*.png` 由 QA UI 工作线统一归档；若检出时该目录尚未出现，以 QA UI PR 合入后的最终截图为准。截图是 seed 快照，业务操作后页面数值会变化。
+> 适用版本：`main` @ `a1c1946`（PR #1–#21 已合入：后端全部模块、管理端核心与全部业务页面、小程序、部署/CD、看板性能优化）。配套 [TEST_REPORT.md](TEST_REPORT.md)。
+> **前置说明**：管理端业务页面（公告、小区/楼栋/房屋、住户与账号、报修、诉求、费用、基金、审计）均已合入并通过 QA UI Playwright E2E（见 [TEST_REPORT.md](TEST_REPORT.md) §5.2、§6.1）；无需再合入页面 PR。
+> **截图说明**：本文引用的 `docs/screenshots/admin-*.png` 由 QA UI 工作线基于真实 8080 后端归档（1440×900，seed 快照；业务操作后页面数值会变化）。完整清单见 [TEST_REPORT.md](TEST_REPORT.md) §6.4。
 
 ---
 
@@ -32,7 +32,7 @@ npm run dev -- --port 5173
 ```
 
 - 端口：后端 **8080**；管理端开发 **5173** / 预览 **4173**；podman 全栈 Compose 管理端 **8088**（后端调试 18080）；MySQL **3307**。
-- 全栈方式：`bash scripts/deploy-podman.sh up` → `http://127.0.0.1:8088`（详见 [DEPLOYMENT.md](DEPLOYMENT.md)）。本地演示与全栈二选一，推荐先按上面的本地方式。
+- 全栈方式：`bash scripts/deploy-podman.sh up` → `http://127.0.0.1:8088`（详见 [DEPLOYMENT.md](DEPLOYMENT.md)）。全栈 Compose 使用独立数据卷 `property-services-compose-mysql-data` 与 8088/18080 端口，可与本地 5173/4173 + 8080 并存（注意端口不冲突）；本地演示推荐先按上面的本地方式。
 - 小程序 mock 身份由后端 `WECHAT_MOCK_ENABLED=true`（默认）支持；管理端账号密码登录。
 
 ### 1.2 重置演示库（演示前建议执行）
@@ -53,7 +53,7 @@ curl -s http://127.0.0.1:8080/api/health
 - 重置后无需手工执行 SQL；种子按**当天日期**相对生成（账期、到期日、时间线随执行日变化，下文以 2026-12-25 为例）。
 - 重置会清空你在演示库中的所有新增/修改数据，请先确认无需保留。
 - `scripts/acceptance-api.sh`、`scripts/perf-test.sh` 使用各自独立库（`property_services_e2e` / `property_services_perf`），**不会**触碰演示库；但**不要**把 API 验收指向演示库。
-- 若使用默认启动（`APP_SCHEDULING_ENABLED=true`）：启动后约 15–60 秒 SLA 调度器会自动扫描种子 `#2`，将其置为提醒 + 升级（`reminderCount=1`、`escalated=true`）；此时管理员手动扫描返回 `reminded=0, escalated=0`（可用来演示幂等）。**想现场看到 `reminded=1, escalated=1`，请用 `APP_SCHEDULING_ENABLED=false` 启动后端并先重置演示库，然后按 §1.3 的 SLA 步骤尽早扫描。**
+- 若使用默认启动（`APP_SCHEDULING_ENABLED=true`）：启动后约 15–60 秒 SLA 调度器会自动扫描种子 `#2`，将其置为提醒 + 升级（`reminderCount=1`、`escalated=true`）；此时管理员手动扫描返回 `reminded=0, escalated=0`（可用来演示幂等）。**想现场看到 `reminded=1, escalated=1`，请用 `APP_SCHEDULING_ENABLED=false` 启动后端并先重置演示库，然后按 §1.3 的 SLA 步骤尽早扫描。** 当前演示环境（若 Lead 以默认配置启动）中 `#2` 可能已被自动提醒/升级，可直接在详情时间线查看 `REMINDER`、`ESCALATED` 事件与通知；管理员点击「SLA 扫描」应显示 `0/0`（幂等）。
 
 ### 1.3 重置后种子快照（验收期待值）
 
@@ -255,7 +255,7 @@ node miniprogram/scripts/validate-miniprogram.mjs
 # 管理端构建
 cd admin-web && npm run type-check && npm run build
 
-# 500 并发压测（独立 perf 库 property_services_perf + 18081；结果待 Lead 补齐）
+# 500 并发压测（独立 perf 库 property_services_perf + 18081；结果见 TEST_REPORT §6.2 与 docs/performance/）
 bash scripts/perf-test.sh
 ```
 
@@ -274,7 +274,7 @@ bash scripts/perf-test.sh
 |---|---|
 | 数字与文档不一致 | 演示库已被操作（发布/缴费/报修/浏览）；按 §1.2 重置，或按“数据随操作变化”解释；以页面实时数据为准 |
 | SLA 扫描返回 0/0 | 默认调度已自动扫描过 `#2`（幂等）；要现场看 1/1，用 `APP_SCHEDULING_ENABLED=false` 启动并重置后立即扫描 |
-| 管理端业务页面显示“占位页面” | `task-10` / `task-11` 页面 PR 尚未合入当前 `main`；先合入页面 PR（或仅演示登录/看板/403） |
+| 管理端业务页面显示“占位页面” | 仅可能出现在旧提交；`main` @ `a1c1946` 起已全部为真实页面，请 `git pull` 并重新 `npm run build` / 重启预览 |
 | owner 登录管理端被拒 | 预期行为：业主使用小程序；管理员/工作人员用管理端 |
 | 小程序请求失败 | 后端 8080 未启动 / baseUrl 或域名校验；检查 `miniprogram/config/index.js` 与开发者工具「不校验合法域名」 |
 | 后台登录 404/跨域 | 后端 8080 未就绪；Vite 代理 `/api` → 8080；检查 5173/4173 与端口 |

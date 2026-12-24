@@ -182,7 +182,8 @@ podman exec -i property-services-mysql mysql -uprop -pproppass property_services
 
 ### 6.3 CD（`.github/workflows/cd.yml`）
 
-- 触发：push main、手动 `workflow_dispatch`。
+- 触发：手动 `workflow_dispatch`；以及 **PR Gate 合并成功后显式调用 `gh workflow run cd.yml --ref main`**（`GITHUB_TOKEN` 合并 main 的 push 不会自动触发 push 类工作流）。直接人工 push main 仍可由 `push` 触发。
+- 实测：PR #15 修复触发逻辑后，合并 #16/#18/#20/#21 等均自动触发 CD；最终 main `a1c1946` 的 CD run `51644714107` 三个 job 全部 success，镜像 tag `ghcr.io/juanmao3147/property-services-{backend,admin}:{latest,main,sha-a1c1946}`。
 - 构建并校验后端 jar、管理端 dist、小程序校验；上传交付物。
 - 构建后端与管理端容器镜像，推送 GHCR（`ghcr.io/juanmao3147/property-services-backend`、`-admin`；tag 含 `latest` 与 commit sha）。
 - 可选部署 job：配置 `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_SSH_KEY` / `DEPLOY_PATH` 后，通过 SSH 将 Compose 文件同步到目标主机并执行 `podman-compose up -d`（若未配置则跳过部署步骤，仅交付镜像）。
