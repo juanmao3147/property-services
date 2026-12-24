@@ -247,6 +247,11 @@ PENDING ──accept──▶ ASSIGNED ──start──▶ PROCESSING ──com
   - 费用：按 `period` 月份范围；KPI、状态/类型分布、按账期收缴、按小区对比；
   - 大修基金：当前台账汇总 + 平衡判断（不受日期过滤）。
 - 所有比率/金额用 `BigDecimal`，四舍五入 2 位；分母 0 返回 0；`repairOpen = total - evaluated`；`paid + unpaid = total`；分小区求和与全量一致。
+- **高并发优化（PR #17）**：看板一次聚合 24 条 SQL，500 并发下会造成尾延迟放大。`DashboardService` 提供可配置短 TTL 缓存（`app.dashboard.cache-seconds`，默认 3 秒）：
+  - 首次计算使用 single-flight，同一 `communityId + startDate + endDate` 只计算一次；
+  - TTL 过期后采用 **stale-while-revalidate**：立即返回上一版快照，由单个后台线程异步刷新，调用方不阻塞；刷新失败保留旧值并 1 秒退避；
+  - 数据最多滞后约 3 秒；测试 profile 将 TTL 设为 0，保证断言实时一致；
+  - 实测 500 并发 p97.5 从 1686.86ms → 812.34ms，max 从 7414.38ms → 2575.48ms，错误率 0（详见 TEST_REPORT §6.2）。
 
 ## 5. 安全设计
 
@@ -264,7 +269,9 @@ PENDING ──accept──▶ ASSIGNED ──start──▶ PROCESSING ──com
 - **无状态应用**：JWT 不依赖 Session，可水平扩展多实例；文件上传/本地存储未引入，部署简单。
 - **连接池/线程**：Hikari `maximum-pool-size=40`、`minimum-idle=10`、超时 10s；Tomcat `max-threads=300`、`accept-count=300`、`max-connections=10000`（可通过环境变量调整）。
 - **SQL 优化**：关键查询走索引；列表分页使用 LIMIT；Dashboard 聚合/分组而非 N+1；`repairTrend` 等日维度在服务层补零。
-- **缓存与限制**：Dashboard 等重查询可在未来加缓存；当前数据规模下 500 并发压测结果见测试报告；热点写入（缴费/基金/SLA）通过唯一键、行锁、条件更新串行化关键段。
+- **缓存**：Dashboard 采用 3 秒短 TTL + single-flight + stale-while-revalidate（见 §4.6）；登录鉴权每次从 DB 读取角色，保证权限即时生效（未缓存）。
+- **容量实测**：500 并发虚拟用户（70% 业主 / 25% 物业 / 5% 管理员）压测：p97.5=812.34ms、p99=1062.29ms、max=2575.48ms、1439.18 req/s、0 错误；更激进高峰场景（思考 30ms）p97.5=854.38ms、max=2044.19ms、0 错误。详见 [TEST_REPORT.md](TEST_REPORT.md) §6.2 与 `docs/performance/`。
+- **热点写入**：缴费（条件 UPDATE + 唯一键）、基金台账（行锁）、SLA（条件 UPDATE）、状态迁移（条件 UPDATE）串行化关键段；列表读多写少，缓存与索引已覆盖。
 - **异步/外部依赖**：微信订阅消息非核心路径；真实模式失败仅影响 `push_status`，不阻塞工单/缴费事务（当前同步调用设有 3s/5s 超时；未来可改消息队列异步化）。
 - **前端性能**：Vite 生产构建、路由懒加载、按需组件、ECharts 实例复用与 resize 防抖；gzip 压缩；静态资源长缓存（Nginx）。
 - **容量目标**：支持 500 并发用户操作；基础页面 97.5% ≤ 2s、高峰 ≤ 5s（实际测试数据/环境见 [TEST_REPORT.md](TEST_REPORT.md)）。
