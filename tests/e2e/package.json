@@ -1,0 +1,22 @@
+{
+  "name": "property-services-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小区物业便民服务系统 · 管理端 Playwright 端到端验收（真实后端 + 真实 UI）",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:login": "playwright test specs/01-login.spec.ts specs/02-dashboard.spec.ts",
+    "report": "playwright show-report",
+    "type-check": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3"
+  }
+}

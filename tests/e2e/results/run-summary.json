@@ -1,0 +1,440 @@
+{
+  "generatedAt": "2026-12-24T18:39:29.883Z",
+  "runId": "e2emy1wmttu",
+  "startedAt": "2026-12-24T18:38:08.514Z",
+  "today": "2026-12-25",
+  "billingPeriod": "2026-09",
+  "testExitCode": 0,
+  "counts": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 81707.65599999999,
+    "playwrightExpected": 19,
+    "playwrightUnexpected": 0
+  },
+  "failedSpecs": [],
+  "byFile": {
+    "01-login.spec.ts": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "未登录访问 / 重定向到 /login，登录页可读并留档 admin-login.png",
+          "status": "passed",
+          "durationMs": 1237
+        },
+        {
+          "title": "OWNER 登录被拒并提示“业主账号请使用微信小程序登录”，不残留 token",
+          "status": "passed",
+          "durationMs": 991
+        },
+        {
+          "title": "admin 登录进入 Dashboard，刷新恢复会话，退出登录清 token",
+          "status": "passed",
+          "durationMs": 1892
+        }
+      ]
+    },
+    "02-dashboard.spec.ts": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "KPI / 图表与 /api/admin/dashboard 一致，留档 admin-dashboard(-full).png",
+          "status": "passed",
+          "durationMs": 1866
+        },
+        {
+          "title": "切换小区筛选与“近 7 天”快捷范围触发真实请求并更新 KPI",
+          "status": "passed",
+          "durationMs": 2215
+        }
+      ]
+    },
+    "03-community.spec.ts": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "公告：新建草稿 → 发布 → 列表/详情 → owner1 收到消息 → 删除",
+          "status": "passed",
+          "durationMs": 4519
+        },
+        {
+          "title": "小区管理页可访问；楼栋列表/筛选 + 新增→编辑→删除（服务端生效）",
+          "status": "passed",
+          "durationMs": 4033
+        },
+        {
+          "title": "房屋列表/筛选 + 新增→编辑→删除（服务端生效，留档 admin-rooms.png）",
+          "status": "passed",
+          "durationMs": 4686
+        },
+        {
+          "title": "住户与账号：筛选 + 新增用户→改角色/姓名→重置密码→停用（服务端生效）",
+          "status": "passed",
+          "durationMs": 6713
+        }
+      ]
+    },
+    "04-repairs.spec.ts": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "owner1 报修 → UI 接单派工/开始维修/提交完工 → owner1 确认+评价 → UI 已评价与时间线",
+          "status": "passed",
+          "durationMs": 5587
+        },
+        {
+          "title": "退回重办：UI 完工 → owner1 退回 → UI 再次开始/完工 → owner1 确认评价，详情显示退回原因",
+          "status": "passed",
+          "durationMs": 4511
+        },
+        {
+          "title": "ADMIN 触发 SLA 超时扫描：确认框 → 返回 reminded/escalated → 页面结果条 + 审计记录",
+          "status": "passed",
+          "durationMs": 1227
+        }
+      ]
+    },
+    "05-appeals.spec.ts": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "owner1 诉求 → UI 受理/开始处理/督办/反馈 → owner1 确认办结 → 时间线与督办记录",
+          "status": "passed",
+          "durationMs": 6993
+        }
+      ]
+    },
+    "06-billing.spec.ts": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "四个 tab 可打开；UI 生成历史账期 → 登记缴费 → 标记逾期 → 缴费记录出现",
+          "status": "passed",
+          "durationMs": 5094
+        }
+      ]
+    },
+    "07-fund.spec.ts": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "总览/楼栋平衡/公式 → UI 缴存（3号楼）+ 支出（1号楼）→ 余额变化 → 重新对账 balanced",
+          "status": "passed",
+          "durationMs": 5152
+        }
+      ]
+    },
+    "08-audit.spec.ts": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "最近操作覆盖公告/报修/缴费/基金/扫描；详情 JSON；动作/结果/日期筛选",
+          "status": "passed",
+          "durationMs": 4393
+        }
+      ]
+    },
+    "09-rbac.spec.ts": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "staff1 登录：菜单隐藏操作日志/小区管理，直接访问 /audit → /403，用户页只读",
+          "status": "passed",
+          "durationMs": 1944
+        },
+        {
+          "title": "STAFF 可操作诉求（受理）；深层路由刷新可恢复会话；退出登录清 token",
+          "status": "passed",
+          "durationMs": 3240
+        }
+      ]
+    },
+    "10-timing.spec.ts": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "title": "核心页面侧边栏跳转耗时：3 轮 × 10 页，产出 results/ui-timing.json",
+          "status": "passed",
+          "durationMs": 12943
+        }
+      ]
+    }
+  },
+  "consoleErrors": {
+    "total": 0,
+    "unexpected": 0,
+    "expected": 0,
+    "entries": []
+  },
+  "uiTiming": {
+    "overall": {
+      "count": 30,
+      "min": 55,
+      "p50": 301,
+      "p95": 336.5,
+      "p97_5": 344.5,
+      "max": 362,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "pages": {
+      "dashboard": {
+        "label": "数据看板",
+        "p50": 334.7,
+        "p95": 359.3,
+        "p97_5": 360.6,
+        "max": 362,
+        "passed": true
+      },
+      "announcements": {
+        "label": "公告通知",
+        "p50": 291.8,
+        "p95": 333.3,
+        "p97_5": 335.6,
+        "max": 337.9,
+        "passed": true
+      },
+      "buildings": {
+        "label": "楼栋管理",
+        "p50": 299.9,
+        "p95": 312,
+        "p97_5": 312.7,
+        "max": 313.4,
+        "passed": true
+      },
+      "rooms": {
+        "label": "房屋管理",
+        "p50": 290.8,
+        "p95": 303.2,
+        "p97_5": 303.9,
+        "max": 304.6,
+        "passed": true
+      },
+      "users": {
+        "label": "住户与账号",
+        "p50": 291.9,
+        "p95": 312.4,
+        "p97_5": 313.6,
+        "max": 314.7,
+        "passed": true
+      },
+      "repairs": {
+        "label": "报修工单",
+        "p50": 294.7,
+        "p95": 316.3,
+        "p97_5": 317.5,
+        "max": 318.7,
+        "passed": true
+      },
+      "appeals": {
+        "label": "诉求投诉",
+        "p50": 295.8,
+        "p95": 313.4,
+        "p97_5": 314.4,
+        "max": 315.4,
+        "passed": true
+      },
+      "billing": {
+        "label": "费用管理",
+        "p50": 301.4,
+        "p95": 323.2,
+        "p97_5": 324.4,
+        "max": 325.6,
+        "passed": true
+      },
+      "fund": {
+        "label": "大修基金",
+        "p50": 310.3,
+        "p95": 327,
+        "p97_5": 327.9,
+        "max": 328.8,
+        "passed": true
+      },
+      "audit": {
+        "label": "操作日志",
+        "p50": 302.1,
+        "p95": 315,
+        "p97_5": 315.7,
+        "max": 316.4,
+        "passed": true
+      }
+    },
+    "byRound": [
+      {
+        "round": 1,
+        "count": 10,
+        "min": 55,
+        "p50": 315.9,
+        "p95": 333.8,
+        "p97_5": 335.9,
+        "max": 337.9,
+        "within2000Pct": 100,
+        "passed": true
+      },
+      {
+        "round": 2,
+        "count": 10,
+        "min": 283.3,
+        "p50": 294.3,
+        "p95": 322.1,
+        "p97_5": 328.4,
+        "max": 334.7,
+        "within2000Pct": 100,
+        "passed": true
+      },
+      {
+        "round": 3,
+        "count": 10,
+        "min": 276.9,
+        "p50": 292.8,
+        "p95": 338.7,
+        "p97_5": 350.4,
+        "max": 362,
+        "within2000Pct": 100,
+        "passed": true
+      }
+    ],
+    "loginToDashboard": {
+      "description": "新开浏览器上下文访问 /login → 输入 admin/Prop@123 → 点击“登录管理端” → /dashboard 的 KPI 数值可见",
+      "samplesMs": [
+        389.2,
+        390.2,
+        398.9
+      ],
+      "p50": 390.2,
+      "max": 398.9
+    }
+  },
+  "screenshots": [
+    "admin-403.png",
+    "admin-announcements.png",
+    "admin-appeals.png",
+    "admin-audit.png",
+    "admin-billing-generate.png",
+    "admin-billing.png",
+    "admin-buildings.png",
+    "admin-dashboard-full.png",
+    "admin-dashboard.png",
+    "admin-fund-reconcile.png",
+    "admin-fund.png",
+    "admin-login-owner-blocked.png",
+    "admin-login.png",
+    "admin-repair-detail.png",
+    "admin-repair-timeline.png",
+    "admin-repairs.png",
+    "admin-rooms.png",
+    "admin-users-readonly.png",
+    "admin-users.png"
+  ],
+  "screenshotsDetail": [
+    {
+      "name": "admin-403.png",
+      "bytes": 194872
+    },
+    {
+      "name": "admin-announcements.png",
+      "bytes": 343953
+    },
+    {
+      "name": "admin-appeals.png",
+      "bytes": 321225
+    },
+    {
+      "name": "admin-audit.png",
+      "bytes": 315352
+    },
+    {
+      "name": "admin-billing-generate.png",
+      "bytes": 345805
+    },
+    {
+      "name": "admin-billing.png",
+      "bytes": 305432
+    },
+    {
+      "name": "admin-buildings.png",
+      "bytes": 287712
+    },
+    {
+      "name": "admin-dashboard-full.png",
+      "bytes": 687624
+    },
+    {
+      "name": "admin-dashboard.png",
+      "bytes": 398625
+    },
+    {
+      "name": "admin-fund-reconcile.png",
+      "bytes": 280638
+    },
+    {
+      "name": "admin-fund.png",
+      "bytes": 311378
+    },
+    {
+      "name": "admin-login-owner-blocked.png",
+      "bytes": 590304
+    },
+    {
+      "name": "admin-login.png",
+      "bytes": 586832
+    },
+    {
+      "name": "admin-repair-detail.png",
+      "bytes": 279288
+    },
+    {
+      "name": "admin-repair-timeline.png",
+      "bytes": 265466
+    },
+    {
+      "name": "admin-repairs.png",
+      "bytes": 311139
+    },
+    {
+      "name": "admin-rooms.png",
+      "bytes": 264017
+    },
+    {
+      "name": "admin-users-readonly.png",
+      "bytes": 290388
+    },
+    {
+      "name": "admin-users.png",
+      "bytes": 263828
+    }
+  ]
+}

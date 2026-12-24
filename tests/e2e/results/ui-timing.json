@@ -1,0 +1,355 @@
+{
+  "runId": "e2emy1wmttu",
+  "generatedAt": "2026-12-24T18:39:29.370Z",
+  "environment": {
+    "baseUrl": "http://127.0.0.1:4184",
+    "mode": "production preview (vite preview, 无 dev 编译/无 HMR)",
+    "apiUrl": "http://127.0.0.1:18084",
+    "database": "property_services_ui",
+    "viewport": "1440x900",
+    "browser": "Google Chrome (Playwright channel=chrome, headless)",
+    "timezone": "Asia/Shanghai"
+  },
+  "thresholds": {
+    "navigationMs": 2000,
+    "peakMs": 5000,
+    "percentile": 97.5
+  },
+  "method": "登录后通过侧边栏菜单依次点击 10 个核心页面；整轮重复 3 次（每轮访问 10 页）→ 每页 3 个样本、共 30 个样本。从 click 开始计时，到目标路由 h1 与关键内容（KPI 数值 / 表格首行 / 楼栋平衡表）在 DOM 中可见（有尺寸）为止；计时包含路由懒加载 chunk、页面接口请求与渲染。",
+  "rounds": 3,
+  "pages": {
+    "dashboard": {
+      "label": "数据看板",
+      "path": "/dashboard",
+      "h1": "数据看板",
+      "count": 3,
+      "min": 55,
+      "p50": 334.7,
+      "p95": 359.3,
+      "p97_5": 360.6,
+      "max": 362,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "announcements": {
+      "label": "公告通知",
+      "path": "/announcements",
+      "h1": "公告通知",
+      "count": 3,
+      "min": 280.9,
+      "p50": 291.8,
+      "p95": 333.3,
+      "p97_5": 335.6,
+      "max": 337.9,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "buildings": {
+      "label": "楼栋管理",
+      "path": "/community/buildings",
+      "h1": "楼栋管理",
+      "count": 3,
+      "min": 276.9,
+      "p50": 299.9,
+      "p95": 312,
+      "p97_5": 312.7,
+      "max": 313.4,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "rooms": {
+      "label": "房屋管理",
+      "path": "/community/rooms",
+      "h1": "房屋管理",
+      "count": 3,
+      "min": 283.3,
+      "p50": 290.8,
+      "p95": 303.2,
+      "p97_5": 303.9,
+      "max": 304.6,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "users": {
+      "label": "住户与账号",
+      "path": "/users",
+      "h1": "住户与账号",
+      "count": 3,
+      "min": 282.6,
+      "p50": 291.9,
+      "p95": 312.4,
+      "p97_5": 313.6,
+      "max": 314.7,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "repairs": {
+      "label": "报修工单",
+      "path": "/repairs",
+      "h1": "报修工单",
+      "count": 3,
+      "min": 292.8,
+      "p50": 294.7,
+      "p95": 316.3,
+      "p97_5": 317.5,
+      "max": 318.7,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "appeals": {
+      "label": "诉求投诉",
+      "path": "/appeals",
+      "h1": "诉求投诉",
+      "count": 3,
+      "min": 290.1,
+      "p50": 295.8,
+      "p95": 313.4,
+      "p97_5": 314.4,
+      "max": 315.4,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "billing": {
+      "label": "费用管理",
+      "path": "/billing",
+      "h1": "费用管理",
+      "count": 3,
+      "min": 300.7,
+      "p50": 301.4,
+      "p95": 323.2,
+      "p97_5": 324.4,
+      "max": 325.6,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "fund": {
+      "label": "大修基金",
+      "path": "/fund",
+      "h1": "大修基金",
+      "count": 3,
+      "min": 306.6,
+      "p50": 310.3,
+      "p95": 327,
+      "p97_5": 327.9,
+      "max": 328.8,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    "audit": {
+      "label": "操作日志",
+      "path": "/audit",
+      "h1": "操作日志",
+      "count": 3,
+      "min": 290.3,
+      "p50": 302.1,
+      "p95": 315,
+      "p97_5": 315.7,
+      "max": 316.4,
+      "within2000Pct": 100,
+      "passed": true
+    }
+  },
+  "overall": {
+    "count": 30,
+    "min": 55,
+    "p50": 301,
+    "p95": 336.5,
+    "p97_5": 344.5,
+    "max": 362,
+    "within2000Pct": 100,
+    "passed": true
+  },
+  "byRound": [
+    {
+      "round": 1,
+      "count": 10,
+      "min": 55,
+      "p50": 315.9,
+      "p95": 333.8,
+      "p97_5": 335.9,
+      "max": 337.9,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    {
+      "round": 2,
+      "count": 10,
+      "min": 283.3,
+      "p50": 294.3,
+      "p95": 322.1,
+      "p97_5": 328.4,
+      "max": 334.7,
+      "within2000Pct": 100,
+      "passed": true
+    },
+    {
+      "round": 3,
+      "count": 10,
+      "min": 276.9,
+      "p50": 292.8,
+      "p95": 338.7,
+      "p97_5": 350.4,
+      "max": 362,
+      "within2000Pct": 100,
+      "passed": true
+    }
+  ],
+  "rawSamples": {
+    "dashboard": [
+      {
+        "round": 1,
+        "ms": 55
+      },
+      {
+        "round": 2,
+        "ms": 334.7
+      },
+      {
+        "round": 3,
+        "ms": 362
+      }
+    ],
+    "announcements": [
+      {
+        "round": 1,
+        "ms": 337.9
+      },
+      {
+        "round": 2,
+        "ms": 291.8
+      },
+      {
+        "round": 3,
+        "ms": 280.9
+      }
+    ],
+    "buildings": [
+      {
+        "round": 1,
+        "ms": 313.4
+      },
+      {
+        "round": 2,
+        "ms": 299.9
+      },
+      {
+        "round": 3,
+        "ms": 276.9
+      }
+    ],
+    "rooms": [
+      {
+        "round": 1,
+        "ms": 304.6
+      },
+      {
+        "round": 2,
+        "ms": 283.3
+      },
+      {
+        "round": 3,
+        "ms": 290.8
+      }
+    ],
+    "users": [
+      {
+        "round": 1,
+        "ms": 314.7
+      },
+      {
+        "round": 2,
+        "ms": 291.9
+      },
+      {
+        "round": 3,
+        "ms": 282.6
+      }
+    ],
+    "repairs": [
+      {
+        "round": 1,
+        "ms": 318.7
+      },
+      {
+        "round": 2,
+        "ms": 292.8
+      },
+      {
+        "round": 3,
+        "ms": 294.7
+      }
+    ],
+    "appeals": [
+      {
+        "round": 1,
+        "ms": 315.4
+      },
+      {
+        "round": 2,
+        "ms": 295.8
+      },
+      {
+        "round": 3,
+        "ms": 290.1
+      }
+    ],
+    "billing": [
+      {
+        "round": 1,
+        "ms": 325.6
+      },
+      {
+        "round": 2,
+        "ms": 301.4
+      },
+      {
+        "round": 3,
+        "ms": 300.7
+      }
+    ],
+    "fund": [
+      {
+        "round": 1,
+        "ms": 328.8
+      },
+      {
+        "round": 2,
+        "ms": 306.6
+      },
+      {
+        "round": 3,
+        "ms": 310.3
+      }
+    ],
+    "audit": [
+      {
+        "round": 1,
+        "ms": 316.4
+      },
+      {
+        "round": 2,
+        "ms": 290.3
+      },
+      {
+        "round": 3,
+        "ms": 302.1
+      }
+    ]
+  },
+  "loginToDashboard": {
+    "description": "新开浏览器上下文访问 /login → 输入 admin/Prop@123 → 点击“登录管理端” → /dashboard 的 KPI 数值可见",
+    "samplesMs": [
+      389.2,
+      390.2,
+      398.9
+    ],
+    "p50": 390.2,
+    "max": 398.9
+  },
+  "notes": [
+    "使用 production build + vite preview（非 Vite dev server），不存在首次编译/热更新开销；路由 chunk 在第一次访问时懒加载，第 1 轮含 chunk 加载成本。",
+    "本机为单机本地环境（后端 18084 + MySQL podman 3307），测量包含真实 HTTP 与数据库往返。",
+    "首轮 / 后续轮次分别统计于 byRound；冷启动影响主要体现为第 1 轮略高。",
+    "页面跳转不刷新整页，由 Vue Router 切换 + 接口请求组成，因此耗时显著低于 2s 预算。"
+  ]
+}
