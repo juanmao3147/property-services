@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.repair.mapper.RepairOrderMapper">
+
+    <resultMap id="RepairOrderMap" type="com.community.property.repair.entity.RepairOrder">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="communityId" column="community_id"/>
+        <result property="buildingId" column="building_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="ownerUserId" column="owner_user_id"/>
+        <result property="category" column="category"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="contactName" column="contact_name"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="urgency" column="urgency"/>
+        <result property="status" column="status"/>
+        <result property="images" column="images"/>
+        <result property="acceptorId" column="acceptor_id"/>
+        <result property="acceptorName" column="acceptor_name"/>
+        <result property="workerName" column="worker_name"/>
+        <result property="assignedAt" column="assigned_at"/>
+        <result property="acceptedAt" column="accepted_at"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="repairResult" column="repair_result"/>
+        <result property="completeImages" column="complete_images"/>
+        <result property="confirmedAt" column="confirmed_at"/>
+        <result property="evaluationScore" column="evaluation_score"/>
+        <result property="evaluationComment" column="evaluation_comment"/>
+        <result property="evaluatedAt" column="evaluated_at"/>
+        <result property="reworkCount" column="rework_count"/>
+        <result property="reworkReason" column="rework_reason"/>
+        <result property="acceptDeadline" column="accept_deadline"/>
+        <result property="processDeadline" column="process_deadline"/>
+        <result property="reminderCount" column="reminder_count"/>
+        <result property="escalated" column="escalated"/>
+        <result property="escalatedAt" column="escalated_at"/>
+        <result property="escalationLevel" column="escalation_level"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="communityName" column="community_name"/>
+        <result property="buildingName" column="building_name"/>
+        <result property="roomNo" column="room_no"/>
+        <result property="ownerName" column="owner_name"/>
+        <result property="ownerPhone" column="owner_phone"/>
+    </resultMap>
+
+    <sql id="OrderColumns">
+        o.id, o.order_no, o.community_id, o.building_id, o.room_id, o.owner_user_id, o.category, o.title,
+        o.description, o.contact_name, o.contact_phone, o.urgency, o.status, o.images,
+        o.acceptor_id, COALESCE(NULLIF(o.acceptor_name, ''), au.real_name) AS acceptor_name,
+        o.worker_name, o.assigned_at, o.accepted_at, o.started_at, o.completed_at,
+        o.repair_result, o.complete_images, o.confirmed_at, o.evaluation_score, o.evaluation_comment,
+        o.evaluated_at, o.rework_count, o.rework_reason, o.accept_deadline, o.process_deadline,
+        o.reminder_count, o.escalated, o.escalated_at, o.escalation_level, o.created_at, o.updated_at,
+        c.name AS community_name,
+        b.name AS building_name,
+        r.room_no AS room_no,
+        COALESCE(u.real_name, o.contact_name) AS owner_name,
+        COALESCE(u.phone, o.contact_phone) AS owner_phone
+    </sql>
+
+    <sql id="OrderJoins">
+        FROM repair_orders o
+        LEFT JOIN communities c ON c.id = o.community_id
+        LEFT JOIN buildings b ON b.id = o.building_id
+        LEFT JOIN rooms r ON r.id = o.room_id
+        LEFT JOIN users u ON u.id = o.owner_user_id
+        LEFT JOIN users au ON au.id = o.acceptor_id
+    </sql>
+
+    <sql id="OrderFilters">
+        <where>
+            <if test="q.status != null and q.status != ''">
+                AND o.status = #{q.status}
+            </if>
+            <if test="q.urgency != null and q.urgency != ''">
+                AND o.urgency = #{q.urgency}
+            </if>
+            <if test="q.communityId != null">
+                AND o.community_id = #{q.communityId}
+            </if>
+            <if test="q.ownerUserId != null">
+                AND o.owner_user_id = #{q.ownerUserId}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR o.title LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR r.room_no LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.overdueOnly != null and q.overdueOnly">
+                AND ((o.status = 'PENDING' AND o.accept_deadline &lt; #{now})
+                    OR (o.status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+                        AND o.process_deadline IS NOT NULL AND o.process_deadline &lt; #{now}))
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insert" parameterType="com.community.property.repair.entity.RepairOrder"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO repair_orders (order_no, community_id, building_id, room_id, owner_user_id, category, title,
+                                   description, contact_name, contact_phone, urgency, status, images,
+                                   acceptor_id, acceptor_name, worker_name, assigned_at, accepted_at, started_at,
+                                   completed_at, repair_result, complete_images, confirmed_at, evaluation_score,
+                                   evaluation_comment, evaluated_at, rework_count, rework_reason, accept_deadline,
+                                   process_deadline, reminder_count, escalated, escalated_at, escalation_level,
+                                   created_at, updated_at)
+        VALUES (#{orderNo}, #{communityId}, #{buildingId}, #{roomId}, #{ownerUserId}, #{category}, #{title},
+                #{description}, #{contactName}, #{contactPhone}, #{urgency}, #{status}, #{images},
+                #{acceptorId}, #{acceptorName}, #{workerName}, #{assignedAt}, #{acceptedAt}, #{startedAt},
+                #{completedAt}, #{repairResult}, #{completeImages}, #{confirmedAt}, #{evaluationScore},
+                #{evaluationComment}, #{evaluatedAt}, #{reworkCount}, #{reworkReason}, #{acceptDeadline},
+                #{processDeadline}, #{reminderCount}, #{escalated}, #{escalatedAt}, #{escalationLevel},
+                COALESCE(#{createdAt}, NOW()), COALESCE(#{updatedAt}, NOW()))
+    </insert>
+
+    <select id="findById" resultMap="RepairOrderMap" useCache="false" flushCache="true">
+        SELECT <include refid="OrderColumns"/>
+        <include refid="OrderJoins"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="RepairOrderMap" useCache="false" flushCache="true">
+        SELECT <include refid="OrderColumns"/>
+        <include refid="OrderJoins"/>
+        <include refid="OrderFilters"/>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT #{q.offset}, #{q.safeSize}
+    </select>
+
+    <select id="countPage" resultType="long" useCache="false" flushCache="true">
+        SELECT COUNT(*)
+        <include refid="OrderJoins"/>
+        <include refid="OrderFilters"/>
+    </select>
+
+    <select id="selectMaxDailySequence" resultType="long" useCache="false" flushCache="true">
+        SELECT COALESCE(MAX(CAST(SUBSTRING(order_no, CHAR_LENGTH(#{prefix}) + 1) AS UNSIGNED)), 0)
+        FROM repair_orders
+        WHERE order_no LIKE CONCAT(#{prefix}, '%')
+          AND SUBSTRING(order_no, CHAR_LENGTH(#{prefix}) + 1) REGEXP '^[0-9]+$'
+    </select>
+
+    <update id="accept">
+        UPDATE repair_orders
+        SET acceptor_id = #{acceptorId},
+            acceptor_name = #{acceptorName},
+            worker_name = #{workerName},
+            assigned_at = #{acceptedAt},
+            accepted_at = #{acceptedAt},
+            process_deadline = #{processDeadline},
+            status = 'ASSIGNED',
+            updated_at = #{acceptedAt}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="start">
+        UPDATE repair_orders
+        SET started_at = #{now},
+            <if test="resetProcessDeadline">
+            process_deadline = #{processDeadline},
+            </if>
+            status = 'PROCESSING',
+            updated_at = #{now}
+        WHERE id = #{id} AND status IN ('ASSIGNED', 'REWORK')
+    </update>
+
+    <update id="complete">
+        UPDATE repair_orders
+        SET repair_result = #{repairResult},
+            complete_images = #{completeImages},
+            completed_at = #{completedAt},
+            status = 'PENDING_CONFIRM',
+            updated_at = #{completedAt}
+        WHERE id = #{id} AND status = 'PROCESSING'
+    </update>
+
+    <update id="confirm">
+        UPDATE repair_orders
+        SET confirmed_at = #{confirmedAt},
+            status = 'CONFIRMED',
+            updated_at = #{confirmedAt}
+        WHERE id = #{id} AND status = 'PENDING_CONFIRM'
+    </update>
+
+    <update id="evaluate">
+        UPDATE repair_orders
+        SET evaluation_score = #{score},
+            evaluation_comment = #{comment},
+            evaluated_at = #{evaluatedAt},
+            status = 'EVALUATED',
+            updated_at = #{evaluatedAt}
+        WHERE id = #{id} AND status = 'CONFIRMED'
+    </update>
+
+    <update id="reject">
+        UPDATE repair_orders
+        SET rework_count = rework_count + 1,
+            rework_reason = #{reason},
+            process_deadline = #{processDeadline},
+            status = 'REWORK',
+            updated_at = #{now}
+        WHERE id = #{id} AND status = 'PENDING_CONFIRM'
+    </update>
+
+    <update id="escalateManually">
+        UPDATE repair_orders
+        SET escalated = 1,
+            escalation_level = 1,
+            escalated_at = #{escalatedAt},
+            updated_at = #{escalatedAt}
+        WHERE id = #{id}
+          AND escalated = 0
+          AND escalation_level = 0
+          AND status IN ('PENDING', 'ASSIGNED', 'PROCESSING', 'REWORK')
+    </update>
+
+    <select id="findReminderCandidates" resultMap="RepairOrderMap" useCache="false" flushCache="true">
+        SELECT <include refid="OrderColumns"/>
+        <include refid="OrderJoins"/>
+        WHERE o.reminder_count = 0
+          AND ((o.status = 'PENDING' AND o.accept_deadline &lt; #{now})
+            OR (o.status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+                AND o.process_deadline IS NOT NULL AND o.process_deadline &lt; #{now}))
+        ORDER BY o.id
+    </select>
+
+    <select id="findEscalationCandidates" resultMap="RepairOrderMap" useCache="false" flushCache="true">
+        SELECT <include refid="OrderColumns"/>
+        <include refid="OrderJoins"/>
+        WHERE o.escalated = 0
+          AND o.escalation_level = 0
+          AND ((o.status = 'PENDING' AND o.accept_deadline &lt; #{threshold})
+            OR (o.status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+                AND o.process_deadline IS NOT NULL AND o.process_deadline &lt; #{threshold}))
+        ORDER BY o.id
+    </select>
+
+    <update id="claimReminder">
+        UPDATE repair_orders
+        SET reminder_count = reminder_count + 1,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND reminder_count = 0
+          AND ((status = 'PENDING' AND accept_deadline &lt; #{now})
+            OR (status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+                AND process_deadline IS NOT NULL AND process_deadline &lt; #{now}))
+    </update>
+
+    <update id="claimEscalation">
+        UPDATE repair_orders
+        SET escalated = 1,
+            escalation_level = 1,
+            escalated_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND escalated = 0
+          AND escalation_level = 0
+          AND ((status = 'PENDING' AND accept_deadline &lt; #{threshold})
+            OR (status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+                AND process_deadline IS NOT NULL AND process_deadline &lt; #{threshold}))
+    </update>
+
+    <select id="findRoleCodesByUserId" resultType="string" useCache="false" flushCache="true">
+        SELECT r.code
+        FROM roles r
+        JOIN user_roles ur ON ur.role_id = r.id
+        WHERE ur.user_id = #{userId}
+        ORDER BY r.id
+    </select>
+
+    <select id="findUserCommunityId" resultType="long" useCache="false" flushCache="true">
+        SELECT community_id FROM users WHERE id = #{userId}
+    </select>
+
+</mapper>
