@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.dashboard.mapper.DashboardMapper">
+
+    <!-- ==================== 公共过滤片段 ==================== -->
+
+    <!-- 报修：按 created_at 落在 [startTime, endTimeExclusive)，可按小区过滤 -->
+    <sql id="RepairScope">
+        <where>
+            <if test="communityId != null">
+                AND community_id = #{communityId}
+            </if>
+            AND created_at &gt;= #{startTime}
+            AND created_at &lt; #{endTimeExclusive}
+        </where>
+    </sql>
+
+    <!-- 诉求：按 created_at 落在 [startTime, endTimeExclusive)，可按小区过滤 -->
+    <sql id="AppealScope">
+        <where>
+            <if test="communityId != null">
+                AND community_id = #{communityId}
+            </if>
+            AND created_at &gt;= #{startTime}
+            AND created_at &lt; #{endTimeExclusive}
+        </where>
+    </sql>
+
+    <!-- 公告：按 created_at 落在 [startTime, endTimeExclusive)，可按小区过滤 -->
+    <sql id="AnnouncementScope">
+        <where>
+            <if test="communityId != null">
+                AND community_id = #{communityId}
+            </if>
+            AND created_at &gt;= #{startTime}
+            AND created_at &lt; #{endTimeExclusive}
+        </where>
+    </sql>
+
+    <!-- 费用：按 period 落在 [startPeriod, endPeriod]（含首尾月），可按小区过滤 -->
+    <sql id="BillScope">
+        <where>
+            <if test="communityId != null">
+                AND community_id = #{communityId}
+            </if>
+            AND period &gt;= #{startPeriod}
+            AND period &lt;= #{endPeriod}
+        </where>
+    </sql>
+
+    <!-- 报修超时口径（docs/API.md 第 6 节）：
+         PENDING 看 accept_deadline；ASSIGNED/PROCESSING/REWORK 看 process_deadline；
+         其余状态（PENDING_CONFIRM/CONFIRMED/EVALUATED）不超时。 -->
+    <sql id="RepairOverdueCondition">
+        (status = 'PENDING' AND accept_deadline &lt; NOW())
+        OR (status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+            AND process_deadline IS NOT NULL AND process_deadline &lt; NOW())
+    </sql>
+
+    <!-- ==================== 小区/基础量 ==================== -->
+
+    <select id="selectCommunities" resultType="com.community.property.dashboard.dto.DashboardRows$Community">
+        SELECT id, name
+        FROM communities
+        <where>
+            <if test="communityId != null">
+                id = #{communityId}
+            </if>
+        </where>
+        ORDER BY id
+    </select>
+
+    <select id="countBuildings" resultType="long">
+        SELECT COUNT(*)
+        FROM buildings
+        <where>
+            <if test="communityId != null">
+                community_id = #{communityId}
+            </if>
+        </where>
+    </select>
+
+    <select id="countRooms" resultType="long">
+        SELECT COUNT(*)
+        FROM rooms
+        <where>
+            <if test="communityId != null">
+                community_id = #{communityId}
+            </if>
+        </where>
+    </select>
+
+    <select id="countOwners" resultType="long">
+        SELECT COUNT(DISTINCT u.id)
+        FROM users u
+        JOIN user_roles ur ON ur.user_id = u.id
+        JOIN roles r ON r.id = ur.role_id
+        WHERE r.code = 'OWNER'
+          AND u.status = 1
+        <if test="communityId != null">
+            AND u.community_id = #{communityId}
+        </if>
+    </select>
+
+    <!-- ==================== 概览聚合 ==================== -->
+
+    <select id="selectRepairOverview"
+            resultType="com.community.property.dashboard.dto.DashboardRows$RepairOverview">
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN status = 'EVALUATED' THEN 1 END) AS evaluated,
+               COUNT(CASE WHEN <include refid="RepairOverdueCondition"/> THEN 1 END) AS overdue,
+               AVG(evaluation_score) AS avg_evaluation_score
+        FROM repair_orders
+        <include refid="RepairScope"/>
+    </select>
+
+    <select id="selectAppealOverview"
+            resultType="com.community.property.dashboard.dto.DashboardRows$AppealOverview">
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed,
+               CAST(COALESCE(SUM(supervise_count), 0) AS SIGNED) AS supervise_total
+        FROM appeals
+        <include refid="AppealScope"/>
+    </select>
+
+    <select id="selectBillOverview"
+            resultType="com.community.property.dashboard.dto.DashboardRows$BillOverview">
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(amount), 0) AS amount_total,
+               COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END), 0) AS amount_paid,
+               COUNT(CASE WHEN status = 'OVERDUE' THEN 1 END) AS overdue_count,
+               COALESCE(SUM(CASE WHEN status = 'OVERDUE' THEN amount ELSE 0 END), 0) AS overdue_amount
+        FROM bills
+        <include refid="BillScope"/>
+    </select>
+
+    <select id="selectAnnouncementOverview"
+            resultType="com.community.property.dashboard.dto.DashboardRows$AnnouncementOverview">
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN status = 'PUBLISHED' THEN 1 END) AS published,
+               CAST(COALESCE(SUM(view_count), 0) AS SIGNED) AS view_total
+        FROM announcements
+        <include refid="AnnouncementScope"/>
+    </select>
+
+    <!-- 大修基金：缴存/支出以流水合计为准，余额取楼栋台账；不受日期范围影响 -->
+    <select id="selectFundOverview"
+            resultType="com.community.property.dashboard.dto.DashboardRows$FundOverview">
+        SELECT
+            (SELECT COALESCE(SUM(fd.amount), 0)
+             FROM fund_deposits fd
+             <where>
+                 <if test="communityId != null">
+                     fd.community_id = #{communityId}
+                 </if>
+             </where>) AS deposit_total,
+            (SELECT COALESCE(SUM(fe.amount), 0)
+             FROM fund_expenditures fe
+             <where>
+                 <if test="communityId != null">
+                     fe.community_id = #{communityId}
+                 </if>
+             </where>) AS expenditure_total,
+            (SELECT COALESCE(SUM(fa.balance), 0)
+             FROM fund_accounts fa
+             <where>
+                 <if test="communityId != null">
+                     fa.community_id = #{communityId}
+                 </if>
+             </where>) AS balance
+    </select>
+
+    <!-- ==================== 报修分布与趋势 ==================== -->
+
+    <select id="selectRepairStatusDistribution"
+            resultType="com.community.property.dashboard.dto.DashboardRows$StatusCount">
+        SELECT status, COUNT(*) AS count
+        FROM repair_orders
+        <include refid="RepairScope"/>
+        GROUP BY status
+        HAVING COUNT(*) &gt; 0
+        ORDER BY FIELD(status, 'PENDING', 'ASSIGNED', 'PROCESSING', 'PENDING_CONFIRM',
+                       'REWORK', 'CONFIRMED', 'EVALUATED'), status
+    </select>
+
+    <select id="selectRepairCategoryDistribution"
+            resultType="com.community.property.dashboard.dto.DashboardRows$CategoryCount">
+        SELECT category, COUNT(*) AS count
+        FROM repair_orders
+        <include refid="RepairScope"/>
+        GROUP BY category
+        ORDER BY COUNT(*) DESC, category ASC
+    </select>
+
+    <select id="selectRepairCreatedByDate"
+            resultType="com.community.property.dashboard.dto.DashboardRows$DateCount">
+        SELECT DATE(created_at) AS date, COUNT(*) AS count
+        FROM repair_orders
+        <include refid="RepairScope"/>
+        GROUP BY DATE(created_at)
+        ORDER BY DATE(created_at)
+    </select>
+
+    <select id="selectRepairCompletedByDate"
+            resultType="com.community.property.dashboard.dto.DashboardRows$DateCount">
+        SELECT DATE(completed_at) AS date, COUNT(*) AS count
+        FROM repair_orders
+        <where>
+            <if test="communityId != null">
+                AND community_id = #{communityId}
+            </if>
+            AND completed_at &gt;= #{startTime}
+            AND completed_at &lt; #{endTimeExclusive}
+        </where>
+        GROUP BY DATE(completed_at)
+        ORDER BY DATE(completed_at)
+    </select>
+
+    <!-- ==================== 诉求分布与趋势 ==================== -->
+
+    <select id="selectAppealStatusDistribution"
+            resultType="com.community.property.dashboard.dto.DashboardRows$StatusCount">
+        SELECT status, COUNT(*) AS count
+        FROM appeals
+        <include refid="AppealScope"/>
+        GROUP BY status
+        HAVING COUNT(*) &gt; 0
+        ORDER BY FIELD(status, 'PENDING', 'ACCEPTED', 'PROCESSING', 'REPLIED', 'COMPLETED'), status
+    </select>
+
+    <select id="selectAppealTypeDistribution"
+            resultType="com.community.property.dashboard.dto.DashboardRows$TypeCount">
+        SELECT type, COUNT(*) AS count
+        FROM appeals
+        <include refid="AppealScope"/>
+        GROUP BY type
+        HAVING COUNT(*) &gt; 0
+        ORDER BY FIELD(type, 'APPEAL', 'COMPLAINT'), type
+    </select>
+
+    <select id="selectAppealCreatedByDate"
+            resultType="com.community.property.dashboard.dto.DashboardRows$DateCount">
+        SELECT DATE(created_at) AS date, COUNT(*) AS count
+        FROM appeals
+        <include refid="AppealScope"/>
+        GROUP BY DATE(created_at)
+        ORDER BY DATE(created_at)
+    </select>
+
+    <select id="selectAppealCompletedByDate"
+            resultType="com.community.property.dashboard.dto.DashboardRows$DateCount">
+        SELECT DATE(completed_at) AS date, COUNT(*) AS count
+        FROM appeals
+        <where>
+            <if test="communityId != null">
+                AND community_id = #{communityId}
+            </if>
+            AND completed_at &gt;= #{startTime}
+            AND completed_at &lt; #{endTimeExclusive}
+        </where>
+        GROUP BY DATE(completed_at)
+        ORDER BY DATE(completed_at)
+    </select>
+
+    <!-- ==================== 费用分布与账期 ==================== -->
+
+    <select id="selectFeeCollectionByPeriod"
+            resultType="com.community.property.dashboard.dto.DashboardRows$FeePeriod">
+        SELECT period,
+               COUNT(*) AS bill_count,
+               COALESCE(SUM(amount), 0) AS total_amount,
+               COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END), 0) AS paid_amount
+        FROM bills
+        <include refid="BillScope"/>
+        GROUP BY period
+        ORDER BY period
+    </select>
+
+    <select id="selectFeeStatusDistribution"
+            resultType="com.community.property.dashboard.dto.DashboardRows$FeeStatus">
+        SELECT status,
+               COUNT(*) AS count,
+               COALESCE(SUM(amount), 0) AS amount
+        FROM bills
+        <include refid="BillScope"/>
+        GROUP BY status
+        HAVING COUNT(*) &gt; 0
+        ORDER BY FIELD(status, 'UNPAID', 'PAID', 'OVERDUE'), status
+    </select>
+
+    <select id="selectFeeTypeDistribution"
+            resultType="com.community.property.dashboard.dto.DashboardRows$FeeType">
+        SELECT fee_type,
+               COUNT(*) AS count,
+               COALESCE(SUM(amount), 0) AS amount
+        FROM bills
+        <include refid="BillScope"/>
+        GROUP BY fee_type
+        HAVING COUNT(*) &gt; 0
+        ORDER BY FIELD(fee_type, 'PROPERTY', 'PARKING'), fee_type
+    </select>
+
+    <!-- ==================== 按小区统计（LEFT JOIN communities，无数据补 0） ==================== -->
+
+    <select id="selectAnnouncementByCommunity"
+            resultType="com.community.property.dashboard.dto.DashboardRows$AnnouncementCommunity">
+        SELECT c.id AS community_id,
+               c.name AS community_name,
+               COUNT(a.id) AS total,
+               COUNT(CASE WHEN a.status = 'PUBLISHED' THEN 1 END) AS published,
+               CAST(COALESCE(SUM(a.view_count), 0) AS SIGNED) AS view_count
+        FROM communities c
+        LEFT JOIN announcements a
+               ON a.community_id = c.id
+              AND a.created_at &gt;= #{startTime}
+              AND a.created_at &lt; #{endTimeExclusive}
+        <where>
+            <if test="communityId != null">
+                c.id = #{communityId}
+            </if>
+        </where>
+        GROUP BY c.id, c.name
+        ORDER BY c.id
+    </select>
+
+    <select id="selectRepairByCommunity"
+            resultType="com.community.property.dashboard.dto.DashboardRows$RepairCommunity">
+        SELECT c.id AS community_id,
+               c.name AS community_name,
+               COUNT(r.id) AS total,
+               COUNT(CASE WHEN r.status = 'EVALUATED' THEN 1 END) AS evaluated,
+               COUNT(CASE WHEN (r.status = 'PENDING' AND r.accept_deadline &lt; NOW())
+                                OR (r.status IN ('ASSIGNED', 'PROCESSING', 'REWORK')
+                                    AND r.process_deadline IS NOT NULL AND r.process_deadline &lt; NOW())
+                          THEN 1 END) AS overdue
+        FROM communities c
+        LEFT JOIN repair_orders r
+               ON r.community_id = c.id
+              AND r.created_at &gt;= #{startTime}
+              AND r.created_at &lt; #{endTimeExclusive}
+        <where>
+            <if test="communityId != null">
+                c.id = #{communityId}
+            </if>
+        </where>
+        GROUP BY c.id, c.name
+        ORDER BY c.id
+    </select>
+
+    <select id="selectAppealByCommunity"
+            resultType="com.community.property.dashboard.dto.DashboardRows$AppealCommunity">
+        SELECT c.id AS community_id,
+               c.name AS community_name,
+               COUNT(a.id) AS total,
+               COUNT(CASE WHEN a.status = 'COMPLETED' THEN 1 END) AS completed
+        FROM communities c
+        LEFT JOIN appeals a
+               ON a.community_id = c.id
+              AND a.created_at &gt;= #{startTime}
+              AND a.created_at &lt; #{endTimeExclusive}
+        <where>
+            <if test="communityId != null">
+                c.id = #{communityId}
+            </if>
+        </where>
+        GROUP BY c.id, c.name
+        ORDER BY c.id
+    </select>
+
+    <select id="selectFeeByCommunity"
+            resultType="com.community.property.dashboard.dto.DashboardRows$FeeCommunity">
+        SELECT c.id AS community_id,
+               c.name AS community_name,
+               COUNT(b.id) AS bill_count,
+               COALESCE(SUM(b.amount), 0) AS total_amount,
+               COALESCE(SUM(CASE WHEN b.status = 'PAID' THEN b.amount ELSE 0 END), 0) AS paid_amount,
+               COUNT(CASE WHEN b.status = 'OVERDUE' THEN 1 END) AS overdue_count
+        FROM communities c
+        LEFT JOIN bills b
+               ON b.community_id = c.id
+              AND b.period &gt;= #{startPeriod}
+              AND b.period &lt;= #{endPeriod}
+        <where>
+            <if test="communityId != null">
+                c.id = #{communityId}
+            </if>
+        </where>
+        GROUP BY c.id, c.name
+        ORDER BY c.id
+    </select>
+
+</mapper>
