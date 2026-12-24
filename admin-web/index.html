@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c3b2f" />
+    <meta
+      name="description"
+      content="小区物业便民服务系统管理端 · 栖居物业便民服务平台：报修、诉求、费用、公告与数据看板一体化管理。"
+    />
+    <title>小区物业便民服务系统 · 栖居物业</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #f4f8f5;
+      }
+      #app {
+        min-height: 100vh;
+      }
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        color: #486157;
+        font: 14px/1.6 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        background: radial-gradient(900px 480px at 50% 30%, #e6f6ef, #f4f8f5 70%);
+      }
+      .boot-splash__ring {
+        width: 34px;
+        height: 34px;
+        border: 3px solid rgba(15, 145, 103, 0.18);
+        border-top-color: #0f9167;
+        border-radius: 50%;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-splash">
+        <span class="boot-splash__ring"></span>
+        <span>正在进入栖居物业便民服务平台…</span>
+      </div>
+    </div>
+    <noscript>请启用浏览器 JavaScript 后访问小区物业便民服务系统管理端。</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

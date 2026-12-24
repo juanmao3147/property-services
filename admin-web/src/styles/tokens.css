@@ -1,0 +1,88 @@
+/* ==========================================================================
+   栖居物业 · 管理端设计变量
+   专业物业 SaaS 质感：绿色品牌 + 青 / 橙 / 红 / 灰语义色，留白舒适、圆角克制
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 品牌绿 */
+  --c-brand-950: #05251e;
+  --c-brand-900: #082f26;
+  --c-brand-800: #0b3d31;
+  --c-brand-700: #0e5341;
+  --c-brand-600: #0f7357;
+  --c-brand-500: #0f9167;
+  --c-brand-400: #2bb388;
+  --c-brand-300: #6fd3ae;
+  --c-brand-200: #b2ecd5;
+  --c-brand-100: #dbf7ea;
+  --c-brand-50: #eefaf5;
+
+  /* 辅助色 */
+  --c-teal: #1f9d84;
+  --c-teal-soft: #e6f7f5;
+  --c-cyan: #5c9fb2;
+  --c-amber: #e2a23c;
+  --c-amber-soft: #fdf4e5;
+  --c-rose: #d95d55;
+  --c-rose-soft: #fceeed;
+  --c-slate: #5b7c99;
+
+  /* 语义色 */
+  --c-success: #0f9167;
+  --c-warning: #e2a23c;
+  --c-danger: #d95d55;
+  --c-info: #5c9fb2;
+
+  /* 文本 */
+  --c-text: #172b25;
+  --c-text-strong: #0f231d;
+  --c-text-secondary: #566b64;
+  --c-text-muted: #8a9993;
+  --c-text-faint: #a9b6b1;
+  --c-text-inverse: #f2fbf7;
+
+  /* 背景与表面 */
+  --c-bg: #f2f7f4;
+  --c-bg-soft: #edf4f0;
+  --c-surface: #ffffff;
+  --c-surface-soft: #f7faf8;
+  --c-surface-tint: #f2f9f6;
+
+  /* 描边 */
+  --c-border: #e3ece8;
+  --c-border-strong: #d2e0d9;
+  --c-border-light: #edf3f0;
+
+  /* 阴影 */
+  --shadow-xs: 0 1px 2px rgba(9, 42, 33, 0.04);
+  --shadow-card: 0 1px 2px rgba(9, 42, 33, 0.03), 0 18px 42px -28px rgba(9, 42, 33, 0.24);
+  --shadow-card-hover: 0 2px 5px rgba(9, 42, 33, 0.04), 0 24px 46px -26px rgba(9, 42, 33, 0.28);
+  --shadow-pop: 0 24px 56px -20px rgba(8, 40, 31, 0.28), 0 6px 18px rgba(8, 40, 31, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(43, 179, 136, 0.18);
+
+  /* 圆角 */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* 布局 */
+  --sidebar-width: 248px;
+  --topbar-height: 68px;
+  --content-max-width: 1560px;
+
+  /* 字体 */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 0.2s ease;
+  --transition-slow: 0.35s var(--ease-out);
+}
