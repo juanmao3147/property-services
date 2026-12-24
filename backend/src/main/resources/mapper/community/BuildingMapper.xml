@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.community.mapper.BuildingMapper">
+
+    <sql id="BuildingColumns">
+        b.id, b.community_id, c.name AS community_name, b.code, b.name, b.floors, b.total_units,
+        (SELECT COUNT(*) FROM rooms r WHERE r.building_id = b.id) AS room_count,
+        b.created_at, b.updated_at
+    </sql>
+
+    <select id="selectList" resultType="com.community.property.community.entity.Building">
+        SELECT <include refid="BuildingColumns"/>
+        FROM buildings b
+        JOIN communities c ON c.id = b.community_id
+        <where>
+            <if test="communityId != null">
+                AND b.community_id = #{communityId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (b.code LIKE CONCAT('%', #{keyword}, '%') OR b.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY b.community_id ASC, b.id ASC
+    </select>
+
+    <select id="findById" resultType="com.community.property.community.entity.Building">
+        SELECT <include refid="BuildingColumns"/>
+        FROM buildings b
+        JOIN communities c ON c.id = b.community_id
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="countByCommunityId" resultType="int">
+        SELECT COUNT(*) FROM buildings WHERE community_id = #{communityId}
+    </select>
+
+    <select id="countByCommunityAndCode" resultType="int">
+        SELECT COUNT(*) FROM buildings
+        WHERE community_id = #{communityId} AND code = #{code}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countByCommunityAndName" resultType="int">
+        SELECT COUNT(*) FROM buildings
+        WHERE community_id = #{communityId} AND name = #{name}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.community.entity.Building"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO buildings (community_id, code, name, floors, total_units)
+        VALUES (#{communityId}, #{code}, #{name}, #{floors}, #{totalUnits})
+    </insert>
+
+    <update id="update" parameterType="com.community.property.community.entity.Building">
+        UPDATE buildings
+        SET community_id = #{communityId},
+            code = #{code},
+            name = #{name},
+            floors = #{floors},
+            total_units = #{totalUnits},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM buildings WHERE id = #{id}
+    </delete>
+
+</mapper>
