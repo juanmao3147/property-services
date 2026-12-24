@@ -19,7 +19,7 @@
 
 1. 打开微信开发者工具 → **导入项目**；
 2. 项目目录选择仓库中的 **`miniprogram/`**（即本 README 所在目录，内含 `project.config.json` / `app.json`）；
-3. AppID 使用 `project.config.json` 中的 `touristappid`（游客模式 / 本地演示足够）；正式发布请替换为真实 AppID；
+3. AppID：`project.config.json` 默认 `touristappid`；DevTools 2.02.2612010 实测导入页会禁用游客 AppID（红字「游客 AppID 无法使用此功能」），请点 AppID 旁 **「测试号」** 自动填入测试 AppID 后「创建」；DevTools 会把测试 AppID 写回 `project.config.json`（本机改动，验证后恢复 `touristappid`，不提交）。正式发布请替换为真实 AppID；
 4. 本地联调已开启 `setting.urlCheck = false`（不校验合法域名），无需配置域名白名单；
 5. 编译后默认进入登录页，点击演示身份卡片即可登录体验（见下方演示账号）。
 
@@ -27,7 +27,7 @@
 > ```bash
 > "/Applications/wechatwebdevtools.app/Contents/MacOS/cli" open --project "$(pwd)/miniprogram"
 > ```
-> 若 IDE 需要扫码登录 / 无法自动完成编译，请手动在开发者工具中导入并查看编译面板 —— 静态校验与构建级检查不依赖 IDE。
+> 若 IDE 需要扫码登录 / 无法自动完成编译，请手动在开发者工具中导入并查看编译面板 —— 静态校验与构建级检查不依赖 IDE。自动化验收（已验证）：IDE 设置 → 安全开启服务端口 → `cli auto --project ... --auto-port 9420 --trust-project` → 在临时 Node 项目 `npm i miniprogram-automator` 后 `connect({wsEndpoint:'ws://127.0.0.1:9420'})`；详见 [docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md](../docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md)。
 
 ### 1.3 后端与数据
 
@@ -286,7 +286,7 @@ find miniprogram -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -
 
 ### 替代验证：真实后端 + 页面逻辑 harness
 
-当前交付环境无法完成微信开发者工具授权（见下节）。除静态校验外，另在本地 8080 完整后端上做了真实接口联调（临时 Node 脚本，未纳入仓库）：
+除静态校验与微信开发者工具编译级验收（见下节）外，另在本地 8080 完整后端上做了真实接口联调（临时 Node 脚本，未纳入仓库）：
 
 - **utils 集成检查**（mock `wx` + 真实 `fetch`）：请求封装 / query 序列化 / 并发队列（≤ 8）/ 401 清 token 并 reLaunch `/pages/login/login?expired=1` / 404 统一 toast 与 `silent` / auth 角色判断 / format 预计算 / nav 跳转 / subscribe 静默 —— 全部通过；
 - **页面级 harness**（mock `Page / App / wx`，直接驱动页面 JS 方法与真实后端接口）：**110 项断言全部通过**，覆盖：
@@ -302,12 +302,18 @@ find miniprogram -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -
 - **分页 / 工作台专项**：工作人员全部工单 10 条/页 + 上拉加载、仅看超时、状态筛选；公告草稿筛选；通知 / 账单分页；工作人员查看全部业主账单等 **14 项断言全部通过**；
 - **接口契约联调**（curl / Node fetch）：报修（含重办）、管理员升级督办、诉求（含督办）、账单缴费（重复缴费 409）、基金 / 公告 / 消息接口的响应字段与 `docs/API.md` 一致。
 
-### 微信开发者工具验证记录（当前环境限制）
+### 微信开发者工具编译级验收记录（2026-12-25 已完成）
 
-- 本机已安装微信开发者工具（`/Applications/wechatwebdevtools.app`，v2.02.2612010）。
-- 已尝试：`cli open --project <本目录> --port 9420`、`wechatide -c dsh ...`、直接启动 Electron。IDE 本地服务端口默认关闭（`security.enableServicePort=false`），开启后重启仍报 `IDE service port disabled`；`wechatide` 连接需要在 IDE 内人工确认授权；本会话为无人值守子代理，无法扫码登录 / 点击授权（屏幕录制权限也不可用），因此 **DevTools 模拟器编译级验证未完成**。
-- 结论：**静态校验（validate 脚本、JS 语法、JSON / 页面 / 图标完整性）与真实后端页面级联调均已通过；编译级验证留待人工按 README 步骤完成**。
-- 人工复验步骤：微信开发者工具 → 导入 `miniprogram/` → 若使用 CLI，先在 IDE「设置 → 安全」开启服务端口并人工确认授权 / 扫码登录 → 编译并在模拟器按「演示路径」逐页验收（后端 `http://127.0.0.1:8080` 就绪即可直接联调真实接口）。
+- **环境**：微信开发者工具 **2.02.2612010 Stable**（用户登录 + 屏幕录制权限）；macOS 26.5.1；后端 `http://127.0.0.1:8080` 真实种子库；项目 `miniprogram/`，导入时点「测试号」自动分配 AppID（本机临时，未提交）。
+- **方式**：IDE 设置 → 安全开启服务端口（本机 31518）；`cli auto --project ... --auto-port 9420 --trust-project`；`miniprogram-automator` 连接 `ws://127.0.0.1:9420`，驱动登录、角色切换、16 页遍历、导航截图。
+- **结果**：
+  - 编译成功；**16 / 16 个页面**全部打开并回填真实数据（登录、首页、公告列表/详情、报修列表/详情/新建、诉求列表/详情/新建、账单列表/详情、基金公示、消息、我的、关于）；
+  - **owner1 陈晨**、**staff1 张敏**、**admin**（ADMIN+STAFF）三角色登录与角色化首页/工作台通过；验证后恢复 owner1；
+  - **0 error / 0 exception**；仅 2 类非阻塞 `status-tag` 属性 null warning（真实接口空字段触发，页面渲染正常）；
+  - 20 张截图归档：`docs/screenshots/miniprogram-*.png`（16 页面 + staff/admin 补充 + DevTools 全窗口 `miniprogram-devtools.png`）。
+- **未覆盖**：真实微信 `jscode2session` 登录、订阅消息（仍 mock）、真机预览；模拟器内未重复执行写流程（由页面级 harness 110+14 项、API 107 场景/2233 断言、后端 167 测试覆盖）。
+- **完整报告**：[docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md](../docs/MINIPROGRAM_DEVTOOLS_VERIFICATION.md)；机器可读摘要 [docs/devtools-verification.json](../docs/devtools-verification.json)。
+- **复验步骤**：微信开发者工具 → 导入 `miniprogram/` → 点「测试号」→ 创建 → 信任并运行 → 编译后逐页验收；或按上述 CLI 自动化流程复跑。
 
 ---
 
@@ -322,7 +328,7 @@ find miniprogram -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -
 7. **订阅消息模板**：默认 `subscribeTemplateIds: []`，订阅调用静默跳过；接入真实模板后需在后端配置同一模板并完成微信订阅消息配置。
 8. **大修基金公开数据范围**：未登录 / 无小区用户展示全部小区（公开数据）；登录业主按所属小区过滤；管理员（`communityId=null`）展示全部。若希望限制未登录范围，请由后端或产品确认。
 9. **报修 / 诉求的轮询频率**：详情页可见时 10 秒轮询；如后端负载敏感可调整为 `onShow` + 下拉刷新（`POLL_INTERVAL` 常量位于详情页 JS 顶部）。
-10. **`touristappid`**：`project.config.json` 使用游客 AppID，仅适合本地工具预览；真实预览 / 发布请换真实 AppID 并配置合法域名。
+10. **`touristappid`**：`project.config.json` 使用游客 AppID，仅适合本地工具预览；DevTools 2.02.2612010 导入时需点「测试号」才能创建（会把测试 AppID 写入本机 `project.config.json`，不提交）；真实预览 / 发布请换真实 AppID 并配置合法域名。
 11. **`project.private.config.json`** 属于开发者工具本地私有配置，已在根 `.gitignore` 忽略，不随仓库提交。
 
 ---
