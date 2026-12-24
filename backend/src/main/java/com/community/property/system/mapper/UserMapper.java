@@ -1,7 +1,10 @@
 package com.community.property.system.mapper;
 
+import com.community.property.system.dto.UserOptionVO;
+import com.community.property.system.dto.UserQuery;
 import com.community.property.system.entity.Role;
 import com.community.property.system.entity.User;
+import com.community.property.system.entity.UserRoleRow;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -31,4 +34,29 @@ public interface UserMapper {
     int insertUserRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
 
     int updateLastLogin(@Param("id") Long id, @Param("loginAt") LocalDateTime loginAt);
+
+    // ---------- 用户管理（system 模块扩展，注意保持认证查询行为不变） ----------
+
+    List<User> selectUserPage(@Param("q") UserQuery query);
+
+    long countUserPage(@Param("q") UserQuery query);
+
+    List<UserOptionVO> selectUserOptions(@Param("role") String role, @Param("communityId") Long communityId);
+
+    List<Role> findAllRoles();
+
+    List<UserRoleRow> findRolesByUserIds(@Param("userIds") List<Long> userIds);
+
+    int countCommunityById(@Param("id") Long id);
+
+    /**
+     * 锁定当前所有启用状态的 ADMIN 用户，用于“至少保留一名启用 ADMIN”校验（事务内调用）。
+     */
+    List<Long> lockEnabledAdminIds();
+
+    int updateUser(User user);
+
+    int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
+
+    int deleteUserRoles(@Param("userId") Long userId);
 }

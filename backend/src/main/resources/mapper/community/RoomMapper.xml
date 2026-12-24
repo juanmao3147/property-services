@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.community.property.community.mapper.RoomMapper">
+
+    <sql id="RoomColumns">
+        r.id, r.community_id, c.name AS community_name, r.building_id, b.name AS building_name,
+        r.room_no, r.area, r.owner_user_id, o.real_name AS owner_name, o.phone AS owner_phone,
+        r.occupancy_status, r.created_at, r.updated_at
+    </sql>
+
+    <sql id="RoomFrom">
+        FROM rooms r
+        JOIN communities c ON c.id = r.community_id
+        JOIN buildings b ON b.id = r.building_id
+        LEFT JOIN users o ON o.id = r.owner_user_id
+    </sql>
+
+    <sql id="RoomFilters">
+        <where>
+            <if test="q.communityId != null">
+                AND r.community_id = #{q.communityId}
+            </if>
+            <if test="q.buildingId != null">
+                AND r.building_id = #{q.buildingId}
+            </if>
+            <if test="q.ownerUserId != null">
+                AND r.owner_user_id = #{q.ownerUserId}
+            </if>
+            <if test="q.occupancyStatus != null and q.occupancyStatus != ''">
+                AND r.occupancy_status = #{q.occupancyStatus}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (r.room_no LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR o.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR o.phone LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="com.community.property.community.entity.Room">
+        SELECT <include refid="RoomColumns"/>
+        <include refid="RoomFrom"/>
+        <include refid="RoomFilters"/>
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT #{q.offset}, #{q.safeSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        <include refid="RoomFrom"/>
+        <include refid="RoomFilters"/>
+    </select>
+
+    <select id="selectMine" resultType="com.community.property.community.entity.Room">
+        SELECT <include refid="RoomColumns"/>
+        <include refid="RoomFrom"/>
+        WHERE r.owner_user_id = #{userId}
+        ORDER BY r.id ASC
+    </select>
+
+    <select id="findById" resultType="com.community.property.community.entity.Room">
+        SELECT <include refid="RoomColumns"/>
+        <include refid="RoomFrom"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="countByBuildingId" resultType="int">
+        SELECT COUNT(*) FROM rooms WHERE building_id = #{buildingId}
+    </select>
+
+    <select id="countByBuildingAndRoomNo" resultType="int">
+        SELECT COUNT(*) FROM rooms
+        WHERE building_id = #{buildingId} AND room_no = #{roomNo}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countEnabledUser" resultType="int">
+        SELECT COUNT(*) FROM users WHERE id = #{userId} AND status = 1
+    </select>
+
+    <select id="countRepairByRoomId" resultType="int">
+        SELECT COUNT(*) FROM repair_orders WHERE room_id = #{roomId}
+    </select>
+
+    <select id="countAppealByRoomId" resultType="int">
+        SELECT COUNT(*) FROM appeals WHERE room_id = #{roomId}
+    </select>
+
+    <select id="countBillByRoomId" resultType="int">
+        SELECT COUNT(*) FROM bills WHERE room_id = #{roomId}
+    </select>
+
+    <insert id="insert" parameterType="com.community.property.community.entity.Room"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO rooms (community_id, building_id, room_no, area, owner_user_id, occupancy_status)
+        VALUES (#{communityId}, #{buildingId}, #{roomNo}, #{area}, #{ownerUserId}, #{occupancyStatus})
+    </insert>
+
+    <update id="update" parameterType="com.community.property.community.entity.Room">
+        UPDATE rooms
+        SET community_id = #{communityId},
+            building_id = #{buildingId},
+            room_no = #{roomNo},
+            area = #{area},
+            owner_user_id = #{ownerUserId},
+            occupancy_status = #{occupancyStatus},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateCommunityByBuildingId">
+        UPDATE rooms
+        SET community_id = #{communityId},
+            updated_at = updated_at
+        WHERE building_id = #{buildingId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM rooms WHERE id = #{id}
+    </delete>
+
+</mapper>
