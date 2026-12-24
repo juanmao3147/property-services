@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+.auth/
+results/*
+!results/.gitignore
+!results/ui-timing.json
+!results/run-summary.json
+*.log
