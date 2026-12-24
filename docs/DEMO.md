@@ -1,6 +1,6 @@
 # 演示脚本与验收清单（10–15 分钟）
 
-> 适用版本：`main` @ `a1c1946`（PR #1–#21 已合入：后端全部模块、管理端核心与全部业务页面、小程序、部署/CD、看板性能优化）。配套 [TEST_REPORT.md](TEST_REPORT.md)。
+> 适用版本：`main` @ `d8bb6f2`（PR #1–#22 已合入：后端全部模块、管理端核心与全部业务页面、小程序、部署/CD、看板性能优化、E2E/截图）。配套 [TEST_REPORT.md](TEST_REPORT.md)。
 > **前置说明**：管理端业务页面（公告、小区/楼栋/房屋、住户与账号、报修、诉求、费用、基金、审计）均已合入并通过 QA UI Playwright E2E（见 [TEST_REPORT.md](TEST_REPORT.md) §5.2、§6.1）；无需再合入页面 PR。
 > **截图说明**：本文引用的 `docs/screenshots/admin-*.png` 由 QA UI 工作线基于真实 8080 后端归档（1440×900，seed 快照；业务操作后页面数值会变化）。完整清单见 [TEST_REPORT.md](TEST_REPORT.md) §6.4。
 

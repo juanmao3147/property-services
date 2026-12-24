@@ -186,7 +186,7 @@ bash scripts/perf-test.sh                                         # 500 并发�
 - **CI**（`.github/workflows/ci.yml`）：后端 MySQL 集成测试 + 打包；管理端 type-check/build；小程序静态校验。所有已合并 PR 的启用 job 均 SUCCESS。
 - **CD**（`.github/workflows/cd.yml`）：构建 release bundle（jar/dist/小程序源码/deploy/scripts）并推送后端/管理端镜像到 GHCR（`:latest`、`:main`、`:sha-<commit>`）；最终 `main a1c1946` 的 CD run `51644714107` 三个 job 全绿。
 - **PR 自动门禁**（`.github/workflows/pr-gate.yml`）：CI 全绿后由 `gh pr review --approve` 审批，并 `gh pr merge --squash --delete-branch` 自动合并；#15 起合并后 `gh workflow run cd.yml` 显式触发 CD；#19 放行 `perf/*`、`ci/*` 分支。
-- **分支规范**：`feat/*`、`fix/*`、`chore/*`、`docs/*`、`test/*`、`perf/*`、`ci/*`；Conventional Commits；小步 PR，可独立验收（PR #1–#21 及收尾 PR，见 [COLLABORATION.md](docs/COLLABORATION.md)）。
+- **分支规范**：`feat/*`、`fix/*`、`chore/*`、`docs/*`、`test/*`、`perf/*`、`ci/*`；Conventional Commits；小步 PR，可独立验收（PR #1–#22 及收尾文档 PR #23，见 [COLLABORATION.md](docs/COLLABORATION.md)）。
 - **测试结果（2026-12-25；`main` @ `a1c1946`）**：
   - 后端集成测试 **167 / 167**（0 failures / 0 errors，BUILD SUCCESS）；
   - 跨模块 API 验收 **107 / 107 场景、2233 条断言**（独立 e2e 库 + 18082 端口）；
@@ -204,7 +204,7 @@ bash scripts/perf-test.sh                                         # 500 并发�
   - 管理端全部页面构建 + 19 条 Playwright E2E（登录/RBAC、看板、公告/基础信息/用户、报修闭环/重办/SLA、诉求督办、账单生成/逾期/缴费、基金登记/对账、审计）+ 19 张真实截图；基础页面跳转 p97.5 344.5ms；
   - 500 并发压测：p97.5 812.34ms、max 2575.48ms、0 错误、1439.18 req/s；高峰场景同样通过；
   - 小程序静态校验 + 页面级真实后端 harness（110 + 14 项）；
-  - podman MySQL 容器、全栈 Compose、CD 交付物与 GHCR 镜像；PR #1–#21 等均经 CI + `gh` 自动审批合并；`BuildingRef` 冲突已修复并回归。
+  - podman MySQL 容器、全栈 Compose、CD 交付物与 GHCR 镜像；PR #1–#22 均经 CI + `gh` 自动审批合并（#1 初始 PR 手动合并）；`BuildingRef` 冲突已修复并回归。
 - ⏳ **未完成 / 上线前人工待办（不宣称通过）**：
   - 微信开发者工具**编译级验证未完成**（IDE 服务端口/授权/扫码需人工；本会话已安装并尝试，限制见 [MINIPROGRAM.md](docs/MINIPROGRAM.md) §8）→ 当前仅静态校验 + 页面级真实后端联调；
   - 真实微信登录（`jscode2session`）与订阅消息需真实 AppID/Secret/模板，未真实联调；默认 mock 模式；

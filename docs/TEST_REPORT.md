@@ -379,7 +379,7 @@ node miniprogram/scripts/validate-miniprogram.mjs
 | UI E2E 通过 | 19/19，0 console error，81.7s；截图 19 张 | ✅ |
 | 500 并发压测达标 | p97.5=812.34ms、max=2575.48ms、0 错误；高峰场景通过 | ✅ |
 | 全栈 Compose + CD | 3 容器运行、Nginx 代理/登录/看板通过；CD 最终 run `51644714107` success、GHCR 镜像 | ✅ |
-| 多小 PR + CI + `gh` 自动审批合并 | PR #1–#21 已合并（最终 PR 数以收尾为准），#2 起自动审批门禁；#17 性能优化、#18 卷隔离、#19 allowlist、#20/#21 页面；详见 [COLLABORATION.md](COLLABORATION.md) | ✅ |
+| 多小 PR + CI + `gh` 自动审批合并 | PR #1–#22 已合并（#2–#22 经自动门禁审批；#17 优化、#18 卷隔离、#19 allowlist、#20/#21 页面、#22 E2E/截图）；本 PR #23 为最终文档；详见 [COLLABORATION.md](COLLABORATION.md) | ✅ |
 | 文档/截图/协作记录完备 | TEST_REPORT / DEMO / MINIPROGRAM / COLLABORATION / API 示例 / README / `docs/screenshots/` / `docs/performance/` | ✅（DevTools 人工步骤与限制已声明） |
 | 微信开发者工具编译级验证 | 安装并尝试；IDE 服务端口/授权/扫码受限 | ⏳ 人工待办 |
 | 真实微信登录/订阅消息 | 真实模式代码/配置已实现，未真实联调 | ⏳ 上线前待办 |
