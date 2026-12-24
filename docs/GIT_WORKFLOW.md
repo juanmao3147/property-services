@@ -12,6 +12,8 @@
 | 工程 | `chore/<scope>-<short-desc>` | 构建、CI、基建 | `chore/foundation-platform` |
 | 文档 | `docs/<scope>-<short-desc>` | 文档/验收材料 | `docs/git-workflow` |
 | 测试 | `test/<scope>-<short-desc>` | 仅测试/E2E/压测 | `test/e2e-acceptance` |
+| 性能 | `perf/<scope>-<short-desc>` | 性能优化专项 | `perf/dashboard-cache` |
+| 持续集成 | `ci/<scope>-<short-desc>` | 流水线/门禁调整 | `ci/pr-gate-trigger-cd` |
 
 - `main` 受保护：禁止直接 push；所有变更必须通过 PR 合入（管理员也不直接提交）。
 - 分支从最新 `origin/main` 创建，生命周期尽量 ≤ 1–2 天；合并后自动删除远程分支。
@@ -76,7 +78,7 @@ gh pr view <number> --json state,mergeable,reviewDecision,statusCheckRollup
 ### 自动审批与合并（`.github/workflows/pr-gate.yml`）
 
 - 触发器：`workflow_run`（CI 完成）。
-- 条件：事件为 `pull_request`、CI 结论为 `success`、PR 来自本仓库、非草稿、base 为 `main`、分支符合命名、无 `do-not-merge` 标签。
+- 条件：事件为 `pull_request`、CI 结论为 `success`、PR 来自本仓库、非草稿、base 为 `main`、分支符合命名（`feat/fix/chore/docs/test/refactor/perf/ci`）、无 `do-not-merge` 标签。
 - 动作：使用 GitHub CLI（`gh`）以 `GITHUB_TOKEN` 执行：
   1. `gh pr review <n> --approve`（自动代码审批，说明 CI 通过 commit）；
   2. `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>`（仅在 CI 通过的同一 head commit 上合并）。
