@@ -1,0 +1,8 @@
+.appeals-page {
+  padding-top: 12rpx;
+  padding-bottom: calc(190rpx + env(safe-area-inset-bottom));
+}
+
+.filter-row {
+  margin-bottom: 2rpx;
+}

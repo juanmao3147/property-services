@@ -1,0 +1,425 @@
+.login {
+  min-height: 100vh;
+  background: #f5f7f6;
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------------- 品牌 Hero ---------------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 36rpx 44rpx 104rpx;
+  background: linear-gradient(150deg, #0b7c61 0%, #0f8a6c 52%, #19a583 100%);
+  border-radius: 0 0 52rpx 52rpx;
+  color: #ffffff;
+}
+
+.hero__orb {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.hero__orb--a {
+  width: 300rpx;
+  height: 300rpx;
+  right: -90rpx;
+  top: -110rpx;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+}
+
+.hero__orb--b {
+  width: 180rpx;
+  height: 180rpx;
+  right: 150rpx;
+  top: 110rpx;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hero__orb--c {
+  width: 420rpx;
+  height: 420rpx;
+  left: -220rpx;
+  bottom: -240rpx;
+  background: rgba(4, 66, 50, 0.22);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.hero__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 108rpx;
+  height: 108rpx;
+  margin-bottom: 24rpx;
+  border-radius: 32rpx;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(255, 255, 255, 0.26);
+  font-size: 58rpx;
+  line-height: 1;
+}
+
+.hero__title {
+  font-size: 60rpx;
+  font-weight: 800;
+  letter-spacing: 6rpx;
+  line-height: 1.25;
+}
+
+.hero__sub {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hero__tags {
+  display: flex;
+  margin-top: 24rpx;
+}
+
+.hero__tag {
+  margin-right: 12rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1rpx solid rgba(255, 255, 255, 0.18);
+  font-size: 22rpx;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero__features {
+  display: flex;
+  margin-top: 36rpx;
+  padding: 20rpx 8rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.14);
+}
+
+.hero__feature {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero__feature-emoji {
+  margin-bottom: 6rpx;
+  font-size: 30rpx;
+  line-height: 1.3;
+}
+
+/* ---------------- 登录面板 ---------------- */
+
+.panel {
+  position: relative;
+  z-index: 3;
+  margin: -58rpx 24rpx 0;
+  padding: 32rpx 28rpx 28rpx;
+  background: #ffffff;
+  border-radius: 36rpx;
+  box-shadow: 0 16rpx 48rpx rgba(10, 60, 48, 0.12);
+}
+
+.expired {
+  margin-bottom: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: #fff6e8;
+  border: 1rpx solid #f8e5c8;
+  color: #8a5a1c;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding: 0 4rpx;
+}
+
+.panel__head-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel__title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1b2b26;
+  line-height: 1.4;
+}
+
+.panel__sub {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #8b9c96;
+  line-height: 1.5;
+}
+
+.panel__badge {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  margin-top: 6rpx;
+  padding: 5rpx 16rpx;
+  border-radius: 999rpx;
+  background: #e6f4ef;
+  color: #0b7a5f;
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.accounts {
+  margin-top: 4rpx;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+  padding: 18rpx;
+  border-radius: 22rpx;
+  background: #f8fbfa;
+  border: 1rpx solid #edf4f1;
+  transition: background 0.15s ease;
+}
+
+.account--hover {
+  background: #eef8f4;
+}
+
+.account--loading {
+  opacity: 0.72;
+}
+
+.account__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  flex-shrink: 0;
+  margin-right: 18rpx;
+  border-radius: 50%;
+  font-size: 38rpx;
+  line-height: 1;
+}
+
+.account__avatar--green {
+  background: linear-gradient(135deg, #dff4ec, #c5ebdd);
+}
+
+.account__avatar--pink {
+  background: linear-gradient(135deg, #fdeef3, #f9dbe6);
+}
+
+.account__avatar--blue {
+  background: linear-gradient(135deg, #e8f1fd, #d5e6fb);
+}
+
+.account__avatar--teal {
+  background: linear-gradient(135deg, #dff5f1, #c4ece4);
+}
+
+.account__avatar--amber {
+  background: linear-gradient(135deg, #fdf3df, #fbe7c0);
+}
+
+.account__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.account__line {
+  display: flex;
+  align-items: center;
+}
+
+.account__name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1b2b26;
+  line-height: 1.4;
+}
+
+.account__role {
+  margin-left: 12rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: #e6f4ef;
+  color: #0b7a5f;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.account__meta {
+  display: block;
+  margin-top: 5rpx;
+  font-size: 22rpx;
+  color: #8b9c96;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account__right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48rpx;
+  margin-left: 8rpx;
+}
+
+.account__arrow {
+  font-size: 36rpx;
+  color: #a7b6b1;
+  line-height: 1;
+}
+
+.account__spinner {
+  width: 28rpx;
+  height: 28rpx;
+  border: 4rpx solid rgba(15, 138, 108, 0.18);
+  border-top-color: #0f8a6c;
+  border-radius: 50%;
+  animation: login-spin 0.8s linear infinite;
+}
+
+.demo-tip {
+  margin-top: 8rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 14rpx;
+  background: #f7faf9;
+  color: #8b9c96;
+  font-size: 22rpx;
+  line-height: 1.65;
+}
+
+.login__wx-btn {
+  margin-top: 20rpx;
+}
+
+.checking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64rpx 0;
+}
+
+.checking__spinner {
+  width: 46rpx;
+  height: 46rpx;
+  border: 5rpx solid rgba(15, 138, 108, 0.16);
+  border-top-color: #0f8a6c;
+  border-radius: 50%;
+  animation: login-spin 0.8s linear infinite;
+}
+
+.checking__text {
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  color: #8b9c96;
+}
+
+.panel__divider {
+  display: flex;
+  align-items: center;
+  margin: 28rpx 0 20rpx;
+  font-size: 22rpx;
+  color: #a7b6b1;
+}
+
+.panel__divider::before,
+.panel__divider::after {
+  content: '';
+  flex: 1;
+  height: 1rpx;
+  background: #e9f0ed;
+}
+
+.panel__divider text {
+  padding: 0 20rpx;
+}
+
+.public-entry {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 22rpx;
+  border-radius: 20rpx;
+  background: #f3faf7;
+  border: 1rpx dashed #bfe4d8;
+}
+
+.public-entry--hover {
+  background: #eaf6f1;
+}
+
+.public-entry__icon {
+  margin-right: 14rpx;
+  font-size: 38rpx;
+  line-height: 1;
+}
+
+.public-entry__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-entry__title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #0a6b53;
+  line-height: 1.45;
+}
+
+.public-entry__desc {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: #8b9c96;
+  line-height: 1.45;
+}
+
+.public-entry__arrow {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 34rpx;
+  color: #84b3a5;
+  line-height: 1;
+}
+
+.panel__foot {
+  margin-top: 28rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #a7b6b1;
+  line-height: 1.5;
+}
+
+@keyframes login-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

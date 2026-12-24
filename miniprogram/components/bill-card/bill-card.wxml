@@ -1,0 +1,25 @@
+<navigator class="bc" url="/pages/bills/detail?id={{item.id}}" hover-class="bc--hover">
+  <view class="bc__head">
+    <view class="bc__tags">
+      <status-tag text="{{item.feeTypeText}}" tone="{{item.feeTypeTone}}" size="sm" />
+      <text class="bc__period">{{item.period}} 账期</text>
+    </view>
+    <status-tag text="{{item.statusText}}" tone="{{item.statusTone}}" size="sm" />
+  </view>
+  <view class="bc__target">
+    <text class="bc__target-label">{{item.targetLabel}}</text>
+    <text class="bc__target-text">{{item.targetText}}</text>
+    <text class="bc__plate" wx:if="{{item.plateText}}"> · {{item.plateText}}</text>
+  </view>
+  <view class="bc__owner" wx:if="{{staff && item.ownerName}}">👤 业主 {{item.ownerName}}</view>
+  <view class="bc__foot">
+    <view class="bc__amount-wrap">
+      <text class="bc__currency">¥</text>
+      <text class="bc__amount">{{item.amountText}}</text>
+    </view>
+    <view class="bc__right">
+      <text class="bc__due">到期日 {{item.dueDateText}}</text>
+      <text class="bc__link">查看详情 ›</text>
+    </view>
+  </view>
+</navigator>

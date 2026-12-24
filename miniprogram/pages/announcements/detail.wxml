@@ -1,0 +1,55 @@
+<view class="page ann-detail">
+  <loading-state wx:if="{{loading}}" text="正在加载公告…" />
+
+  <block wx:elif="{{error}}">
+    <view class="card error-card">
+      <empty-state
+        icon="😥"
+        title="公告加载失败"
+        desc="{{errorMessage}}"
+        action="重新加载"
+        bind:action="onRetry"
+      />
+      <view class="error-back" bindtap="onBack">返回公告列表</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card ann-hero">
+      <view class="tag-group">
+        <view class="tag-item" wx:if="{{announcement.isPinned}}">
+          <status-tag text="置顶" tone="warning" size="sm" />
+        </view>
+        <view class="tag-item">
+          <status-tag text="{{announcement.categoryText}}" tone="{{announcement.categoryTone}}" size="sm" />
+        </view>
+        <view class="tag-item" wx:if="{{announcement.isDraft}}">
+          <status-tag text="草稿 · 仅工作人员可见" tone="muted" size="sm" />
+        </view>
+        <view class="tag-item" wx:if="{{isStaff && announcement.communityName}}">
+          <status-tag text="{{announcement.communityName}}" tone="info" size="sm" />
+        </view>
+      </view>
+      <view class="ann-hero__title">{{announcement.title}}</view>
+      <view class="ann-hero__meta">
+        <text>✍️ {{announcement.publisherName || '物业服务中心'}}</text>
+        <text class="ann-hero__dot">·</text>
+        <text>🕒 {{announcement.publishedAtText || announcement.createdText}}</text>
+      </view>
+      <view class="ann-hero__meta ann-hero__meta--views">👁 {{announcement.viewCount}} 次浏览</view>
+    </view>
+
+    <view class="card ann-content">
+      <text class="ann-content__text" user-select="{{true}}">{{announcement.content}}</text>
+    </view>
+
+    <view class="alert alert--info" wx:if="{{isStaff}}">
+      <text class="alert__icon">💼</text>
+      <text class="flex-1">公告的发布、编辑与草稿管理请前往管理端 Web 工作台。</text>
+    </view>
+
+    <view class="ann-foot">
+      <text>发布于 {{announcement.communityName || '小区'}} · 邻里家</text>
+    </view>
+  </block>
+</view>

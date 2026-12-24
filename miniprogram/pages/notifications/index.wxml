@@ -1,0 +1,78 @@
+<view class="page notice-page">
+  <view class="notice-top">
+    <view class="chips">
+      <view
+        class="chip {{filter === item.value ? 'chip--active' : ''}}"
+        wx:for="{{filterOptions}}"
+        wx:key="key"
+        data-value="{{item.value}}"
+        bindtap="onFilterTap"
+      >{{item.label}}</view>
+    </view>
+    <view class="mark-all {{unreadCount ? '' : 'mark-all--disabled'}}" bindtap="onReadAll">
+      {{markingAll ? '处理中…' : '全部已读'}}
+    </view>
+  </view>
+
+  <view class="unread-bar" wx:if="{{unreadCount > 0}}">
+    🔔 你有 <text class="unread-bar__num">{{unreadCount}}</text> 条未读消息
+  </view>
+
+  <loading-state wx:if="{{loading && !list.length}}" text="正在加载消息…" />
+
+  <view wx:elif="{{error}}" class="card error-card">
+    <empty-state
+      icon="😥"
+      title="消息加载失败"
+      desc="请检查网络连接后重试，或下拉刷新页面"
+      action="重新加载"
+      bind:action="onRetry"
+    />
+  </view>
+
+  <block wx:elif="{{!list.length}}">
+    <empty-state
+      icon="{{unreadOnly ? '🎉' : '🔔'}}"
+      title="{{unreadOnly ? '没有未读消息' : '暂无消息'}}"
+      desc="{{unreadOnly ? '所有消息都已读啦，继续保持' : '工单、账单、公告等提醒会出现在这里'}}"
+      action="{{unreadOnly ? '查看全部消息' : '刷新'}}"
+      bind:action="onEmptyAction"
+    />
+  </block>
+
+  <block wx:else>
+    <view
+      class="notice {{item.isRead ? '' : 'notice--unread'}}"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-index="{{index}}"
+      bindtap="onItemTap"
+      hover-class="notice--hover"
+    >
+      <view class="notice__icon notice__icon--{{item.typeTone}}">
+        <text>{{item.typeEmoji}}</text>
+        <view class="notice__dot" wx:if="{{!item.isRead}}"></view>
+      </view>
+      <view class="notice__body">
+        <view class="notice__head">
+          <text class="notice__title {{item.isRead ? '' : 'notice__title--unread'}}">{{item.title}}</text>
+          <text class="notice__time">{{item.createdText}}</text>
+        </view>
+        <text class="notice__content">{{item.content}}</text>
+        <view class="notice__foot">
+          <text class="notice__type">{{item.typeText}}{{item.isRead ? '' : ' · 未读'}}</text>
+          <text class="notice__link" wx:if="{{item.link}}">{{readingId === item.id ? '处理中…' : '查看详情 ›'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <load-more
+      loading="{{loadingMore}}"
+      finished="{{!hasMore}}"
+      error="{{moreError}}"
+      bind:retry="onLoadMoreRetry"
+      bind:more="onLoadMoreRetry"
+    />
+    <view class="list-count">共 {{total}} 条消息</view>
+  </block>
+</view>

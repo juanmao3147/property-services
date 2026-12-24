@@ -1,0 +1,33 @@
+<navigator class="rc" url="/pages/repairs/detail?id={{item.id}}" hover-class="rc--hover">
+  <view class="rc__top">
+    <view class="rc__tags">
+      <view class="rc__tag">
+        <status-tag text="{{item.statusText}}" tone="{{item.statusTone}}" size="sm" />
+      </view>
+      <view class="rc__tag" wx:if="{{item.urgency === 'URGENT'}}">
+        <status-tag text="紧急" tone="danger" size="sm" />
+      </view>
+      <view class="rc__tag" wx:if="{{item.isOverdue}}">
+        <status-tag text="已超时" tone="danger" size="sm" />
+      </view>
+      <view class="rc__tag" wx:if="{{item.isEscalated}}">
+        <status-tag text="已升级督办" tone="warning" size="sm" />
+      </view>
+      <view class="rc__tag" wx:if="{{item.reworkCount > 0}}">
+        <status-tag text="{{item.reworkLabel}}" tone="warning" size="sm" />
+      </view>
+    </view>
+    <text class="rc__time">{{item.createdText}}</text>
+  </view>
+  <view class="rc__title">{{item.title}}</view>
+  <view class="rc__meta">
+    <text class="rc__meta-item">🏠 {{item.roomText}}</text>
+    <text class="rc__meta-item">🏷 {{item.category}}</text>
+    <text class="rc__meta-item" wx:if="{{staff && item.ownerName}}">👤 业主 {{item.ownerName}}</text>
+  </view>
+  <view class="rc__foot">
+    <text class="rc__no">{{item.orderNo}}</text>
+    <text class="rc__score" wx:if="{{item.evaluationScore}}">{{item.starText}}</text>
+    <text class="rc__link">查看详情 ›</text>
+  </view>
+</navigator>

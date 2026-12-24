@@ -1,0 +1,397 @@
+<view class="page detail-page {{barMode ? 'page--bar' : ''}}">
+  <loading-state wx:if="{{loading}}" text="正在加载工单详情…" />
+
+  <block wx:elif="{{error}}">
+    <view class="card error-card">
+      <empty-state
+        icon="😥"
+        title="工单加载失败"
+        desc="{{errorMessage}}"
+        action="重新加载"
+        bind:action="onRetry"
+      />
+      <view class="error-back" bindtap="onBack">返回报修列表</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 顶部概览 -->
+    <view class="card hero-card">
+      <view class="tag-group">
+        <view class="tag-item">
+          <status-tag text="{{repair.statusText}}" tone="{{repair.statusTone}}" />
+        </view>
+        <view class="tag-item" wx:if="{{repair.urgency === 'URGENT'}}">
+          <status-tag text="紧急" tone="danger" />
+        </view>
+        <view class="tag-item" wx:if="{{repair.isOverdue}}">
+          <status-tag text="已超时" tone="danger" />
+        </view>
+        <view class="tag-item" wx:if="{{repair.isEscalated}}">
+          <status-tag text="已升级督办" tone="warning" />
+        </view>
+        <view class="tag-item" wx:if="{{repair.reworkCount > 0}}">
+          <status-tag text="{{repair.reworkLabel}}" tone="warning" />
+        </view>
+      </view>
+      <view class="hero-card__title">{{repair.title}}</view>
+      <view class="hero-card__no">工单号 {{repair.orderNo}}</view>
+      <view class="hero-card__tip">
+        <text class="hero-card__tip-icon">💬</text>
+        <text class="flex-1">{{statusTip}}</text>
+      </view>
+    </view>
+
+    <view class="alert alert--danger" wx:if="{{repair.isOverdue}}">
+      <text class="alert__icon">⏰</text>
+      <text class="flex-1">该工单已超过处理时限，系统已提醒物业{{isStaff ? '，请优先处理' : '，请耐心等待或联系物业'}}。</text>
+    </view>
+    <view class="alert alert--warning" wx:if="{{repair.isEscalated}}">
+      <text class="alert__icon">🚨</text>
+      <text class="flex-1">该工单已升级督办，{{isStaff ? '请优先处理并反馈进度。' : '物业负责人将优先跟进。'}}</text>
+    </view>
+    <view class="alert alert--warning" wx:if="{{repair.status === 'REWORK' && repair.reworkReason}}">
+      <text class="alert__icon">↩️</text>
+      <text class="flex-1">业主申请重办：{{repair.reworkReason}}</text>
+    </view>
+
+    <!-- 工单信息 -->
+    <view class="card">
+      <view class="card-title">工单信息</view>
+      <view class="info-row">
+        <text class="info-label">报修房屋</text>
+        <text class="info-value info-value--strong">{{repair.roomText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">报修分类</text>
+        <text class="info-value">{{repair.category}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">紧急程度</text>
+        <text class="info-value">{{repair.urgencyText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{isStaff}}">
+        <text class="info-label">报修业主</text>
+        <text class="info-value">{{repair.ownerName}}<text wx:if="{{repair.ownerPhone}}" class="muted"> · {{repair.ownerPhone}}</text></text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">联系人</text>
+        <text class="info-value">{{repair.contactName}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">联系电话</text>
+        <view class="info-value">
+          <text>{{repair.contactPhone}}</text>
+          <text class="call-link" wx:if="{{repair.contactPhone}}" bindtap="onCall">📞 拨打</text>
+        </view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">提交时间</text>
+        <text class="info-value">{{repair.createdFullText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.acceptDeadlineText && repair.status === 'PENDING'}}">
+        <text class="info-label">受理截止</text>
+        <text class="info-value">{{repair.acceptDeadlineText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.processDeadlineText && (repair.status === 'ASSIGNED' || repair.status === 'PROCESSING' || repair.status === 'REWORK')}}">
+        <text class="info-label">处理截止</text>
+        <text class="info-value">{{repair.processDeadlineText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.acceptorName}}">
+        <text class="info-label">受理人</text>
+        <text class="info-value">{{repair.acceptorName}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.workerName}}">
+        <text class="info-label">维修人员</text>
+        <text class="info-value">{{repair.workerName}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.acceptedAtText}}">
+        <text class="info-label">受理时间</text>
+        <text class="info-value">{{repair.acceptedAtText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.startedAtText}}">
+        <text class="info-label">开始维修</text>
+        <text class="info-value">{{repair.startedAtText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.completedAtText}}">
+        <text class="info-label">完工时间</text>
+        <text class="info-value">{{repair.completedAtText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{repair.confirmedAtText}}">
+        <text class="info-label">确认时间</text>
+        <text class="info-value">{{repair.confirmedAtText}}</text>
+      </view>
+    </view>
+
+    <!-- 问题描述 -->
+    <view class="card">
+      <view class="card-title">问题描述</view>
+      <text class="desc-text">{{repair.description}}</text>
+      <view class="img-grid" wx:if="{{repair.images && repair.images.length}}">
+        <image
+          class="img-grid__item"
+          wx:for="{{repair.images}}"
+          wx:key="*this"
+          src="{{item}}"
+          mode="aspectFill"
+          data-group="repair"
+          data-src="{{item}}"
+          bindtap="onPreviewImage"
+        />
+      </view>
+    </view>
+
+    <!-- 维修结果 -->
+    <view class="card result-card" wx:if="{{repair.repairResult}}">
+      <view class="card-title">{{repair.status === 'REWORK' ? '上次维修结果（供参考）' : '维修结果'}}</view>
+      <view class="result-card__meta" wx:if="{{repair.workerName || repair.completedAtText}}">
+        维修人员 {{repair.workerName || '—'}} · 完工 {{repair.completedAtText || '—'}}
+      </view>
+      <text class="desc-text">{{repair.repairResult}}</text>
+      <view class="img-grid" wx:if="{{repair.completeImages && repair.completeImages.length}}">
+        <image
+          class="img-grid__item"
+          wx:for="{{repair.completeImages}}"
+          wx:key="*this"
+          src="{{item}}"
+          mode="aspectFill"
+          data-group="complete"
+          data-src="{{item}}"
+          bindtap="onPreviewImage"
+        />
+      </view>
+    </view>
+
+    <!-- 评价结果 -->
+    <view class="card eval-result" wx:if="{{repair.hasEvaluation}}">
+      <view class="card-title">服务评价</view>
+      <view class="eval-result__stars">
+        <text class="star {{item.on ? 'star--on' : ''}}" wx:for="{{repair.evaluationStars}}" wx:key="key">{{item.on ? '★' : '☆'}}</text>
+        <text class="eval-result__score">{{repair.scoreText}}</text>
+      </view>
+      <text class="eval-result__comment" wx:if="{{repair.evaluationComment}}">“{{repair.evaluationComment}}”</text>
+      <view class="eval-result__time">评价时间：{{repair.evaluatedAtText}}</view>
+    </view>
+
+    <!-- 业主评价表单 -->
+    <view class="card eval-form" wx:if="{{isOwner && repair.status === 'CONFIRMED'}}">
+      <view class="card-title">⭐ 服务评价</view>
+      <view class="eval-form__hint">维修已完成并确认，请为本次服务打分（1–5 星）</view>
+      <view class="eval-stars">
+        <view
+          class="eval-star {{item.on ? 'eval-star--on' : ''}}"
+          wx:for="{{evaluateStars}}"
+          wx:key="key"
+          data-score="{{item.key}}"
+          bindtap="onEvaluateStar"
+        >{{item.on ? '★' : '☆'}}</view>
+      </view>
+      <view class="eval-form__label">{{evaluateScore}} 分 · {{evaluateScoreLabel}}</view>
+      <textarea
+        class="form-textarea form-textarea--sm"
+        placeholder="说说这次维修体验吧（选填）"
+        placeholder-class="input-placeholder"
+        maxlength="200"
+        value="{{evaluateComment}}"
+        bindinput="onEvaluateCommentInput"
+        auto-height="{{true}}"
+      ></textarea>
+      <view class="textarea-count">{{evaluateLen}}/200</view>
+      <button
+        class="btn btn--primary btn--block eval-form__submit"
+        loading="{{acting && actionName === 'evaluate'}}"
+        disabled="{{acting}}"
+        bindtap="onEvaluateSubmit"
+      >提交评价</button>
+    </view>
+
+    <!-- 处理进度 -->
+    <view class="card">
+      <view class="card-title">处理进度</view>
+      <timeline items="{{timeline}}" />
+    </view>
+  </block>
+
+  <!-- 吸底操作栏（按角色与状态显示） -->
+  <view class="action-bar" wx:if="{{barMode === 'owner-confirm'}}">
+    <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="onRejectTap">不认可，申请重办</button>
+    <button
+      class="btn btn--primary btn--flex"
+      loading="{{acting && actionName === 'confirm'}}"
+      disabled="{{acting}}"
+      bindtap="onConfirmTap"
+    >确认完成</button>
+  </view>
+
+  <view class="action-bar" wx:elif="{{barMode === 'staff-accept'}}">
+    <button
+      wx:if="{{canEscalate}}"
+      class="btn btn--outline action-bar__esc"
+      disabled="{{acting}}"
+      bindtap="onEscalateTap"
+    >升级督办</button>
+    <button
+      class="btn btn--primary btn--flex"
+      loading="{{acting && actionName === 'accept'}}"
+      disabled="{{acting}}"
+      bindtap="onAcceptTap"
+    >接单派工</button>
+  </view>
+
+  <view class="action-bar" wx:elif="{{barMode === 'staff-start'}}">
+    <button
+      wx:if="{{canEscalate}}"
+      class="btn btn--outline action-bar__esc"
+      disabled="{{acting}}"
+      bindtap="onEscalateTap"
+    >升级督办</button>
+    <button
+      class="btn btn--primary btn--flex"
+      loading="{{acting && actionName === 'start'}}"
+      disabled="{{acting}}"
+      bindtap="onStartTap"
+    >{{repair.status === 'REWORK' ? '重新开始维修' : '开始维修'}}</button>
+  </view>
+
+  <view class="action-bar" wx:elif="{{barMode === 'staff-complete'}}">
+    <button
+      wx:if="{{canEscalate}}"
+      class="btn btn--outline action-bar__esc"
+      disabled="{{acting}}"
+      bindtap="onEscalateTap"
+    >升级督办</button>
+    <button
+      class="btn btn--primary btn--flex"
+      loading="{{acting && actionName === 'complete'}}"
+      disabled="{{acting}}"
+      bindtap="onCompleteTap"
+    >提交完工</button>
+  </view>
+
+  <!-- 接单派工弹层 -->
+  <view class="modal" wx:if="{{modal === 'accept'}}" catchtouchmove="noop" bindtap="closeModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">接单派工</text>
+        <view class="modal__close" bindtap="closeModal">✕</view>
+      </view>
+      <view class="modal__desc">确认接单后请安排维修人员。维修人员可自定义，默认使用当前账号姓名。</view>
+      <view class="form-label">维修人员（选填）</view>
+      <input
+        class="form-input"
+        placeholder="例如：王师傅（默认当前账号姓名）"
+        placeholder-class="input-placeholder"
+        maxlength="20"
+        value="{{workerName}}"
+        data-field="workerName"
+        bindinput="onModalInput"
+      />
+      <view class="modal__hint">不填写时，后端默认派工给当前操作人。</view>
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="closeModal">取消</button>
+        <button
+          class="btn btn--primary btn--flex"
+          loading="{{acting && actionName === 'accept'}}"
+          disabled="{{acting}}"
+          bindtap="onAcceptConfirm"
+        >确认接单</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交完工弹层 -->
+  <view class="modal" wx:if="{{modal === 'complete'}}" catchtouchmove="noop" bindtap="closeModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">提交完工</text>
+        <view class="modal__close" bindtap="closeModal">✕</view>
+      </view>
+      <view class="modal__desc">请填写维修结果与处理情况，提交后等待业主确认。</view>
+      <view class="alert alert--warning" wx:if="{{repair.status === 'REWORK' && repair.repairResult}}">
+        <text class="alert__icon">↩️</text>
+        <text class="flex-1">上次维修结果：{{repair.repairResult}}</text>
+      </view>
+      <textarea
+        class="form-textarea"
+        placeholder="例如：已更换水龙头阀芯并试水 10 分钟，无渗漏。"
+        placeholder-class="input-placeholder"
+        maxlength="500"
+        value="{{completeResult}}"
+        data-field="completeResult"
+        bindinput="onModalInput"
+        auto-height="{{true}}"
+      ></textarea>
+      <view class="textarea-count">{{completeLen}}/500</view>
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="closeModal">取消</button>
+        <button
+          class="btn btn--primary btn--flex"
+          loading="{{acting && actionName === 'complete'}}"
+          disabled="{{acting}}"
+          bindtap="onCompleteConfirm"
+        >提交完工</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 申请重办弹层 -->
+  <view class="modal" wx:if="{{modal === 'reject'}}" catchtouchmove="noop" bindtap="closeModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">申请重办</text>
+        <view class="modal__close" bindtap="closeModal">✕</view>
+      </view>
+      <view class="modal__desc">请说明不认可的具体原因，物业将重新安排处理。</view>
+      <textarea
+        class="form-textarea"
+        placeholder="例如：雨后仍有渗水，请重新检查窗框密封胶。"
+        placeholder-class="input-placeholder"
+        maxlength="200"
+        value="{{rejectReason}}"
+        data-field="rejectReason"
+        bindinput="onModalInput"
+        auto-height="{{true}}"
+      ></textarea>
+      <view class="textarea-count">{{rejectLen}}/200</view>
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="closeModal">取消</button>
+        <button
+          class="btn btn--danger btn--flex"
+          loading="{{acting && actionName === 'reject'}}"
+          disabled="{{acting}}"
+          bindtap="onRejectConfirm"
+        >提交申请</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 升级督办弹层 -->
+  <view class="modal" wx:if="{{modal === 'escalate'}}" catchtouchmove="noop" bindtap="closeModal">
+    <view class="modal__sheet" catchtap="noop">
+      <view class="modal__head">
+        <text class="modal__title">升级督办</text>
+        <view class="modal__close" bindtap="closeModal">✕</view>
+      </view>
+      <view class="modal__desc">升级后将提醒物业负责人优先处理，并通知业主。仅管理员可操作。</view>
+      <textarea
+        class="form-textarea form-textarea--sm"
+        placeholder="督办说明（选填）"
+        placeholder-class="input-placeholder"
+        maxlength="200"
+        value="{{escalateReason}}"
+        data-field="escalateReason"
+        bindinput="onModalInput"
+        auto-height="{{true}}"
+      ></textarea>
+      <view class="modal__foot">
+        <button class="btn btn--ghost btn--flex" disabled="{{acting}}" bindtap="closeModal">取消</button>
+        <button
+          class="btn btn--primary btn--flex"
+          loading="{{acting && actionName === 'escalate'}}"
+          disabled="{{acting}}"
+          bindtap="onEscalateConfirm"
+        >确认督办</button>
+      </view>
+    </view>
+  </view>
+</view>

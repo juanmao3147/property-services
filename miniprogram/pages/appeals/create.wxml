@@ -1,0 +1,137 @@
+<view class="page create-page">
+  <block wx:if="{{blocked}}">
+    <empty-state
+      icon="🔒"
+      title="仅业主可提交诉求"
+      desc="业主可提交便民诉求或投诉；物业工作人员可在诉求列表中受理、处理与反馈。"
+      action="返回上一页"
+      bind:action="goBack"
+    />
+  </block>
+
+  <block wx:else>
+    <view class="create-tip">
+      <text class="create-tip__icon">💬</text>
+      <text class="create-tip__text">请客观、清晰地描述问题与诉求，物业受理后会通过站内消息通知您处理进展。</text>
+    </view>
+
+    <loading-state wx:if="{{loadingRooms}}" text="正在加载我的房屋…" />
+
+    <view wx:elif="{{roomsError}}" class="card error-card">
+      <empty-state
+        icon="😥"
+        title="房屋信息加载失败"
+        desc="无法获取您的房屋信息，请检查网络后重试"
+        action="重新加载"
+        bind:action="onRetryRooms"
+      />
+    </view>
+
+    <block wx:elif="{{!rooms.length}}">
+      <empty-state
+        icon="🏠"
+        title="暂无可提交诉求的房屋"
+        desc="当前账号还没有绑定房屋，请联系物业在管理端完成房屋绑定后再提交诉求。"
+        action="返回诉求列表"
+        bind:action="goBack"
+      />
+    </block>
+
+    <block wx:else>
+      <view class="form-card">
+        <view class="form-item">
+          <view class="form-label">关联房屋<text class="form-label__req">*</text></view>
+          <picker mode="selector" range="{{roomOptions}}" value="{{roomIndex}}" bindchange="onRoomChange">
+            <view class="form-picker">
+              <text class="form-picker__text ellipsis">{{roomOptions[roomIndex]}}</text>
+              <text class="form-picker__arrow">选择 ›</text>
+            </view>
+          </picker>
+          <view class="form-hint">请选择与诉求相关的房屋</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">诉求类型<text class="form-label__req">*</text></view>
+          <view class="choice-row">
+            <view
+              class="choice {{type === item.value ? 'choice--active' : ''}}"
+              wx:for="{{typeOptions}}"
+              wx:key="value"
+              data-value="{{item.value}}"
+              bindtap="onTypeTap"
+            >
+              <text class="choice__label">{{item.label}}</text>
+              <text class="choice__desc">{{item.desc}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">诉求分类<text class="form-label__req">*</text></view>
+          <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+            <view class="form-picker {{category ? '' : 'form-picker--placeholder'}}">
+              <text class="form-picker__text ellipsis">{{category || '请选择诉求分类'}}</text>
+              <text class="form-picker__arrow">选择 ›</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">诉求标题<text class="form-label__req">*</text></view>
+          <input
+            class="form-input"
+            placeholder="例如：2号楼单元门禁失灵"
+            placeholder-class="input-placeholder"
+            maxlength="40"
+            value="{{title}}"
+            data-field="title"
+            bindinput="onFieldInput"
+          />
+          <view class="form-hint">一句话概括诉求，2–40 个字</view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">诉求内容<text class="form-label__req">*</text></view>
+          <textarea
+            class="form-textarea"
+            placeholder="请描述具体情况、发生时间与您的诉求，便于物业核实处理…"
+            placeholder-class="input-placeholder"
+            maxlength="500"
+            value="{{content}}"
+            data-field="content"
+            bindinput="onFieldInput"
+            auto-height="{{true}}"
+          ></textarea>
+          <view class="textarea-count">{{contentLen}}/500</view>
+        </view>
+      </view>
+
+      <view class="form-card">
+        <view class="form-item">
+          <view class="form-label">联系电话<text class="form-label__req">*</text></view>
+          <input
+            class="form-input"
+            type="number"
+            placeholder="请填写 11 位手机号"
+            placeholder-class="input-placeholder"
+            maxlength="11"
+            value="{{contactPhone}}"
+            data-field="contactPhone"
+            bindinput="onFieldInput"
+          />
+          <view class="form-hint">已默认填充当前账号手机号，便于物业与您联系</view>
+        </view>
+      </view>
+
+      <view class="submit-area">
+        <button
+          class="btn btn--primary btn--block"
+          loading="{{submitting}}"
+          disabled="{{submitting}}"
+          bindtap="onSubmit"
+        >{{submitting ? '正在提交…' : '提交诉求'}}</button>
+        <view class="submit-hint">提交后可在「诉求」中查看受理进度，未办结时可发起督办</view>
+      </view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,11 @@
+{
+  "desc": "小程序搜索索引规则：仅允许收录公开页面，个人业务页面不参与索引。",
+  "rules": [
+    { "action": "allow", "page": "pages/home/home" },
+    { "action": "allow", "page": "pages/login/login" },
+    { "action": "allow", "page": "pages/fund/index" },
+    { "action": "allow", "page": "pages/announcements/list" },
+    { "action": "allow", "page": "pages/about/index" },
+    { "action": "disallow", "page": "*" }
+  ]
+}

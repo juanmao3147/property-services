@@ -1,0 +1,105 @@
+<view class="login">
+  <view class="hero">
+    <view class="hero__orb hero__orb--a"></view>
+    <view class="hero__orb hero__orb--b"></view>
+    <view class="hero__orb hero__orb--c"></view>
+    <view class="hero__inner">
+      <view class="hero__logo">🏡</view>
+      <view class="hero__title">邻里家</view>
+      <view class="hero__sub">小区物业便民服务</view>
+      <view class="hero__tags">
+        <text class="hero__tag">报修</text>
+        <text class="hero__tag">诉求</text>
+        <text class="hero__tag">缴费</text>
+        <text class="hero__tag">公示</text>
+      </view>
+      <view class="hero__features">
+        <view class="hero__feature">
+          <text class="hero__feature-emoji">🔧</text>
+          <text>报修进度可查</text>
+        </view>
+        <view class="hero__feature">
+          <text class="hero__feature-emoji">🧾</text>
+          <text>账单透明可缴</text>
+        </view>
+        <view class="hero__feature">
+          <text class="hero__feature-emoji">🏦</text>
+          <text>基金公开公示</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="expired" wx:if="{{expired}}">⏰ 登录状态已过期，请重新选择身份登录</view>
+
+    <block wx:if="{{checking}}">
+      <view class="checking">
+        <view class="checking__spinner"></view>
+        <text class="checking__text">正在恢复登录状态…</text>
+      </view>
+    </block>
+
+    <block wx:elif="{{useMockLogin}}">
+      <view class="panel__head">
+        <view class="panel__head-left">
+          <view class="panel__title">选择演示身份</view>
+          <view class="panel__sub">点击卡片即可登录，体验不同角色视角</view>
+        </view>
+        <view class="panel__badge">演示模式</view>
+      </view>
+      <view class="accounts">
+        <view
+          class="account {{loadingCode === item.code ? 'account--loading' : ''}}"
+          wx:for="{{accounts}}"
+          wx:key="code"
+          data-code="{{item.code}}"
+          bindtap="onAccountTap"
+          hover-class="account--hover"
+        >
+          <view class="account__avatar account__avatar--{{item.tone}}">{{item.emoji}}</view>
+          <view class="account__body">
+            <view class="account__line">
+              <text class="account__name">{{item.name}}</text>
+              <text class="account__role">{{item.roleLabel}}</text>
+            </view>
+            <text class="account__meta">{{item.communityName}} · {{item.desc}}</text>
+          </view>
+          <view class="account__right">
+            <view wx:if="{{loadingCode === item.code}}" class="account__spinner"></view>
+            <text wx:else class="account__arrow">›</text>
+          </view>
+        </view>
+      </view>
+      <view class="demo-tip">🧪 当前为 mock 演示登录，使用后端种子账号的 demo code；真实环境请在 config/index.js 关闭 useMockLogin。</view>
+    </block>
+
+    <block wx:else>
+      <view class="panel__head">
+        <view class="panel__head-left">
+          <view class="panel__title">微信授权登录</view>
+          <view class="panel__sub">使用微信身份快速登录，首次登录将自动注册</view>
+        </view>
+      </view>
+      <button
+        class="btn btn--primary btn--block login__wx-btn"
+        loading="{{wechatLoading}}"
+        disabled="{{wechatLoading}}"
+        bindtap="onWechatLogin"
+      >微信一键登录</button>
+      <view class="demo-tip">🔐 将调用 wx.login() 获取临时凭证；请确保后端已配置真实微信 AppID / AppSecret，并关闭 mock 登录。</view>
+    </block>
+
+    <view class="panel__divider"><text>或</text></view>
+    <view class="public-entry" bindtap="onPublicFundTap" hover-class="public-entry--hover">
+      <text class="public-entry__icon">🏦</text>
+      <view class="public-entry__body">
+        <text class="public-entry__title">免登录查看大修基金公示</text>
+        <text class="public-entry__desc">缴存、支出与楼栋余额公开透明</text>
+      </view>
+      <text class="public-entry__arrow">›</text>
+    </view>
+
+    <view class="panel__foot">登录即表示同意《用户服务协议》与《隐私保护指引》</view>
+  </view>
+</view>

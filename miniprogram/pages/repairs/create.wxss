@@ -1,0 +1,50 @@
+.create-page {
+  padding-top: 20rpx;
+}
+
+.create-tip {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 18rpx;
+  background: #f0f8f4;
+  border: 1rpx solid #d9efe7;
+  color: #4a5f58;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.create-tip__icon {
+  flex-shrink: 0;
+  margin-right: 10rpx;
+  font-size: 28rpx;
+  line-height: 1.4;
+}
+
+.create-tip__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.error-card {
+  padding: 0;
+}
+
+.form-picker__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.submit-area {
+  margin-top: 8rpx;
+  padding-bottom: 20rpx;
+}
+
+.submit-hint {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #8b9c96;
+}

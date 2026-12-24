@@ -1,0 +1,111 @@
+<view class="page bills-page">
+  <!-- 费用概览 -->
+  <view class="bill-summary" wx:if="{{summaryLoaded}}">
+    <view class="bill-summary__orb"></view>
+    <view class="bill-summary__head">
+      <text class="bill-summary__title">{{isStaff ? '账单概览 · 全部业主' : '我的费用概览'}}</text>
+      <text class="bill-summary__tag">实时汇总</text>
+    </view>
+    <view class="bill-summary__main">
+      <view class="bill-summary__col">
+        <text class="bill-summary__label">待缴合计</text>
+        <view class="bill-summary__amount">
+          <text class="bill-summary__yen">¥</text>{{summary.pendingAmountText}}
+        </view>
+        <text class="bill-summary__count">{{summary.pendingCount}} 笔待缴</text>
+      </view>
+      <view class="bill-summary__divider"></view>
+      <view class="bill-summary__col">
+        <text class="bill-summary__label">其中逾期</text>
+        <view class="bill-summary__amount bill-summary__amount--warn">
+          <text class="bill-summary__yen">¥</text>{{summary.overdueAmountText}}
+        </view>
+        <text class="bill-summary__count">{{summary.overdueCount}} 笔逾期 · 已缴清 {{summary.paidCount}} 笔</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="summary-fail" wx:if="{{!summaryLoaded && !loading}}">
+    <text>费用汇总暂不可用，</text>
+    <text class="summary-fail__link" bindtap="onRetry">点击重试</text>
+  </view>
+
+  <view class="alert alert--info staff-note" wx:if="{{isStaff}}">
+    <text class="alert__icon">👷</text>
+    <text class="flex-1">工作人员视角：可查看全部业主账单，并可为业主代登记缴费。</text>
+  </view>
+
+  <!-- 筛选区 -->
+  <view class="filter-bar">
+    <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view class="chips">
+        <view
+          class="chip {{status === item.value ? 'chip--active' : ''}}"
+          wx:for="{{statusOptions}}"
+          wx:key="key"
+          data-value="{{item.value}}"
+          bindtap="onStatusTap"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+    <view class="bill-filter-row">
+      <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="chips">
+          <view
+            class="chip {{feeType === item.value ? 'chip--active' : ''}}"
+            wx:for="{{feeTypeOptions}}"
+            wx:key="key"
+            data-value="{{item.value}}"
+            bindtap="onFeeTypeTap"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+      <picker mode="selector" range="{{periodOptions}}" range-key="label" value="{{periodIndex}}" bindchange="onPeriodChange">
+        <view class="period-picker {{period ? 'period-picker--active' : ''}}">
+          <text class="period-picker__icon">📅</text>
+          <text class="period-picker__text">{{period || '全部账期'}}</text>
+          <text class="period-picker__arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="bill-list-head" wx:if="{{list.length}}">
+    <text class="filter-count">共 {{total}} 笔账单{{filtered ? ' · 已筛选' : ''}}</text>
+    <text class="bill-reset" wx:if="{{filtered}}" bindtap="resetFilters">重置筛选</text>
+  </view>
+
+  <loading-state wx:if="{{loading && !list.length}}" text="正在加载费用账单…" />
+
+  <view wx:elif="{{error}}" class="card error-card">
+    <empty-state
+      icon="😥"
+      title="账单加载失败"
+      desc="请检查网络连接后重试，或下拉刷新页面"
+      action="重新加载"
+      bind:action="onRetry"
+    />
+  </view>
+
+  <block wx:elif="{{!list.length}}">
+    <empty-state
+      icon="{{isStaff ? '🧾' : '💰'}}"
+      title="{{filtered ? '没有符合条件的账单' : '暂无费用账单'}}"
+      desc="{{filtered ? '试试切换状态、类型或账期，或查看全部账单' : isStaff ? '账单生成后会显示在这里，可在管理端生成月度账单' : '新的月度账单生成后会显示在这里，请留意消息提醒'}}"
+      action="{{filtered ? '重置筛选' : isStaff ? '' : '刷新查看'}}"
+      bind:action="onEmptyAction"
+    />
+  </block>
+
+  <block wx:else>
+    <bill-card wx:for="{{list}}" wx:key="id" item="{{item}}" staff="{{isStaff}}" />
+    <load-more
+      loading="{{loadingMore}}"
+      finished="{{!hasMore}}"
+      error="{{moreError}}"
+      bind:retry="onLoadMoreRetry"
+      bind:more="onLoadMoreRetry"
+    />
+    <view class="list-count">共 {{total}} 笔账单</view>
+  </block>
+</view>

@@ -1,0 +1,96 @@
+<view class="page about-page">
+  <view class="about-hero">
+    <view class="about-hero__orb"></view>
+    <view class="about-hero__logo">🏡</view>
+    <view class="about-hero__name">邻里家</view>
+    <view class="about-hero__sub">小区物业便民服务 · 微信小程序</view>
+    <view class="about-hero__version">v{{version}}</view>
+    <view class="about-hero__desc">面向业主与物业工作人员的移动服务入口：报修、诉求、账单、公示、公告与消息，一站直达。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">✨ 功能一览</view>
+    <view class="feature" wx:for="{{features}}" wx:key="key">
+      <view class="feature__icon">{{item.emoji}}</view>
+      <view class="feature__body">
+        <text class="feature__title">{{item.title}}</text>
+        <text class="feature__desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">👥 角色说明</view>
+    <view class="role-item" wx:for="{{roles}}" wx:key="key">
+      <view class="role-item__icon">{{item.emoji}}</view>
+      <view class="role-item__body">
+        <text class="role-item__title">{{item.title}}</text>
+        <text class="role-item__desc">{{item.desc}}</text>
+      </view>
+    </view>
+    <view class="alert alert--info about-alert">
+      <text class="alert__icon">💼</text>
+      <text class="flex-1">公告发布、收费标准、账单生成、楼栋与用户管理、统计看板与操作审计请在管理端 Web 工作台使用。</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">🧭 使用指引</view>
+    <view class="step" wx:for="{{steps}}" wx:key="num">
+      <view class="step__num">{{item.num}}</view>
+      <view class="step__body">
+        <text class="step__title">{{item.title}}</text>
+        <text class="step__desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">🧪 演示账号</view>
+    <view class="account-row" wx:for="{{accounts}}" wx:key="code">
+      <view class="account-row__avatar">{{item.emoji}}</view>
+      <view class="account-row__body">
+        <view class="account-row__line">
+          <text class="account-row__name">{{item.name}}</text>
+          <text class="account-row__role">{{item.roleLabel}}</text>
+        </view>
+        <text class="account-row__meta">{{item.communityName}} · 登录 code：{{item.code}}</text>
+      </view>
+    </view>
+    <view class="alert alert--warning about-alert">
+      <text class="alert__icon">🧪</text>
+      <text class="flex-1" wx:if="{{useMockLogin}}">当前为 mock 演示登录模式：登录页点击上述身份即可体验。切换为真实登录请修改 config/index.js 的 useMockLogin=false，并替换 project.config.json 中的 AppID。</text>
+      <text class="flex-1" wx:else>当前为真实微信登录模式：通过 wx.login() 临时 code 登录。若后端仍开启 WECHAT_MOCK_ENABLED，可临时将 useMockLogin 改回 true 体验演示身份。</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">❓ 常见问题</view>
+    <view class="faq" wx:for="{{faqs}}" wx:key="q">
+      <view class="faq__q">Q：{{item.q}}</view>
+      <view class="faq__a">A：{{item.a}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">🔧 技术信息</view>
+    <view class="info-row">
+      <text class="info-label">小程序版本</text>
+      <text class="info-value">v{{version}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">接口地址</text>
+      <text class="info-value">{{baseUrl}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">登录模式</text>
+      <text class="info-value">{{useMockLogin ? 'Mock 演示登录' : '微信授权登录'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">技术栈</text>
+      <text class="info-value">微信原生 WXML / WXSS / JS，无第三方依赖</text>
+    </view>
+  </view>
+
+  <view class="about-foot">邻里家 · 让社区服务更简单</view>
+</view>

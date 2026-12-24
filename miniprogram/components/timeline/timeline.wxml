@@ -1,0 +1,17 @@
+<view class="tl">
+  <view class="tl__item" wx:for="{{items}}" wx:key="key">
+    <view class="tl__axis">
+      <view class="tl__dot tl__dot--{{item.tone}}">{{item.icon}}</view>
+      <view class="tl__line" wx:if="{{index < items.length - 1}}"></view>
+    </view>
+    <view class="tl__body">
+      <view class="tl__head">
+        <text class="tl__title">{{item.title}}</text>
+        <text class="tl__time">{{item.timeText}}</text>
+      </view>
+      <text class="tl__desc" wx:if="{{item.description}}">{{item.description}}</text>
+      <text class="tl__meta" wx:if="{{item.operatorText}}">{{item.operatorText}}</text>
+    </view>
+  </view>
+  <view class="tl__empty" wx:if="{{!items.length}}">暂无进度记录</view>
+</view>
