@@ -1,0 +1,98 @@
+<view class="page ann-page">
+  <view class="filter-bar">
+    <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view class="chips">
+        <view
+          class="chip {{category === item.value ? 'chip--active' : ''}}"
+          wx:for="{{categories}}"
+          wx:key="key"
+          data-value="{{item.value}}"
+          bindtap="onCategoryTap"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+    <scroll-view
+      wx:if="{{isStaff}}"
+      class="chips-scroll"
+      scroll-x="{{true}}"
+      enhanced="{{true}}"
+      show-scrollbar="{{false}}"
+    >
+      <view class="chips">
+        <view
+          class="chip chip--warn {{status === item.value ? 'chip--active' : ''}}"
+          wx:for="{{statusOptions}}"
+          wx:key="key"
+          data-value="{{item.value}}"
+          bindtap="onStatusTap"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="filter-count" wx:if="{{list.length}}">共 {{total}} 条 · 置顶优先</view>
+
+  <loading-state wx:if="{{loading && !list.length}}" text="正在加载公告…" />
+
+  <view wx:elif="{{error}}" class="card error-card">
+    <empty-state
+      icon="😥"
+      title="公告加载失败"
+      desc="请检查网络连接后重试，或下拉刷新页面"
+      action="重新加载"
+      bind:action="onRetry"
+    />
+  </view>
+
+  <block wx:elif="{{!list.length}}">
+    <empty-state
+      icon="📢"
+      title="暂无公告"
+      desc="{{category === 'RENOVATION' ? '当前分类下还没有装修通知' : category === 'NOTICE' ? '当前分类下还没有小区公告' : '物业发布公告后会显示在这里'}}"
+    />
+  </block>
+
+  <block wx:else>
+    <view class="ann-list">
+      <navigator
+        class="ann-card"
+        wx:for="{{list}}"
+        wx:key="id"
+        url="/pages/announcements/detail?id={{item.id}}"
+        hover-class="ann-card--hover"
+      >
+        <view class="ann-card__head">
+          <view class="tag-group">
+            <view class="tag-item" wx:if="{{item.isPinned}}">
+              <status-tag text="置顶" tone="warning" size="sm" />
+            </view>
+            <view class="tag-item">
+              <status-tag text="{{item.categoryText}}" tone="{{item.categoryTone}}" size="sm" />
+            </view>
+            <view class="tag-item" wx:if="{{item.isDraft}}">
+              <status-tag text="草稿" tone="muted" size="sm" />
+            </view>
+            <view class="tag-item" wx:if="{{isStaff && item.communityName}}">
+              <status-tag text="{{item.communityName}}" tone="info" size="sm" />
+            </view>
+          </view>
+          <text class="ann-card__date">{{item.shortDate}}</text>
+        </view>
+        <view class="ann-card__title">{{item.title}}</view>
+        <view class="ann-card__summary" wx:if="{{item.summary}}">{{item.summary}}</view>
+        <view class="ann-card__meta">
+          <text>✍️ {{item.publisherName || '物业服务中心'}}</text>
+          <text class="ann-card__views">👁 {{item.viewCount}} 次浏览</text>
+        </view>
+      </navigator>
+    </view>
+    <load-more
+      loading="{{loadingMore}}"
+      finished="{{!hasMore}}"
+      error="{{moreError}}"
+      bind:retry="onLoadMoreRetry"
+      bind:more="onLoadMoreRetry"
+    />
+    <view class="list-count">共 {{total}} 条公告</view>
+  </block>
+</view>

@@ -1,0 +1,61 @@
+.repairs-page {
+  padding-top: 12rpx;
+  padding-bottom: calc(190rpx + env(safe-area-inset-bottom));
+}
+
+.error-card {
+  padding: 0;
+}
+
+.staff-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rpx 0 8rpx;
+}
+
+.overdue-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 56rpx;
+  padding: 0 20rpx 0 14rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  border: 2rpx solid #e4ede9;
+  color: #5b6e68;
+  font-size: 23rpx;
+  line-height: 1;
+}
+
+.overdue-toggle--on {
+  background: #fff3e6;
+  border-color: #f2c89e;
+  color: #a55c16;
+  font-weight: 600;
+}
+
+.overdue-toggle__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+  border-radius: 9rpx;
+  border: 2rpx solid #cbd9d4;
+  background: #ffffff;
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.overdue-toggle--on .overdue-toggle__box {
+  background: #e1842e;
+  border-color: #e1842e;
+}
+
+.filter-total {
+  font-size: 23rpx;
+  color: #8b9c96;
+}
