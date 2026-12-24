@@ -123,7 +123,7 @@
 | 方法与路径 | 权限 | 说明 |
 |---|---|---|
 | `GET /api/users?page&size&keyword&role&communityId&status` | STAFF, ADMIN | 分页查询用户；`keyword` 匹配用户名/姓名/手机号；`role` 为角色编码；`status` 为 0/1。返回 `PageResult<UserVO>` |
-| `GET /api/users/options?role=OWNER&communityId=` | STAFF, ADMIN | 下拉选项：`[{ id, username, realName, phone, communityId, communityName }]`；`role` 可选，默认全部 |
+| `GET /api/users/options?role=OWNER&communityId=` | STAFF, ADMIN | 下拉选项：`[{ id, username, realName, phone, communityId, communityName }]`；`role` 可选，默认全部；**仅返回启用状态（status=1）用户** |
 | `GET /api/roles` | STAFF, ADMIN | 全部角色 `RoleVO[]` |
 | `POST /api/users` | ADMIN | 创建用户，返回 `UserVO` |
 | `PUT /api/users/{id}` | ADMIN | 更新用户资料/角色/状态，返回 `UserVO` |
@@ -431,7 +431,7 @@ PENDING(待受理) --accept--> ACCEPTED(已受理) --process--> PROCESSING(处�
 | `GET /api/fund/expenditures?page&size&communityId&buildingId&keyword` | STAFF, ADMIN | 支出流水分页；`keyword` 匹配项目名/供应商/凭证号；`PageResult<FundExpenditureVO>` |
 | `POST /api/fund/deposits` | STAFF, ADMIN | `{ buildingId, depositorName, roomNo?, amount, depositDate, voucherNo?, remark? }` → `FundDepositVO`；初始化台账并累加 |
 | `POST /api/fund/expenditures` | STAFF, ADMIN | `{ buildingId, projectName, amount, expenseDate, supplier?, description?, voucherNo? }` → `FundExpenditureVO`；余额不足 409；更新台账 |
-| `POST /api/fund/reconcile` | STAFF, ADMIN | 重新计算各楼栋流水合计并与台账比对；返回 `{ balanced, differenceTotal, checkedAt, buildings:[BuildingFundVO] }`；不自动修改台账 |
+| `POST /api/fund/reconcile?communityId=` | STAFF, ADMIN | 重新计算各楼栋流水合计并与台账比对；返回 `{ balanced, differenceTotal, checkedAt, buildings:[BuildingFundVO] }`；不自动修改台账。`communityId` 为**可选** query（不传对全部楼栋；传入仅对该小区楼栋对账） |
 
 - 金额必须 `> 0`，最多 2 位小数；日期必填。`communityId` 由 `buildingId` 推导，不信任前端传值。
 - `FundDepositVO` = 上方 deposits 元素；`FundExpenditureVO` = 上方 expenditures 元素。
@@ -454,6 +454,8 @@ PENDING(待受理) --accept--> ACCEPTED(已受理) --process--> PROCESSING(处�
 
 响应 `DashboardVO`：
 
+> **示例为 V2 seed 快照**：重置演示库后、尚未执行业务操作时的真实返回（示例日期 2026-12-25，取默认近 30 天 `2026-11-26 ~ 2026-12-25`）。**业务操作（发布公告、报修、缴费、浏览等）后会变化**，验收请以页面/接口实时数据为准；`repairTrend` / `appealTrend` 实际返回范围内**每一天**（30 个点），为控制篇幅以下用 `…` 省略中间元素（`…` 为说明性占位，非合法 JSON）。
+
 ```json
 {
   "filters": { "communityId": null, "startDate": "2026-11-26", "endDate": "2026-12-25" },
@@ -461,26 +463,76 @@ PENDING(待受理) --accept--> ACCEPTED(已受理) --process--> PROCESSING(处�
     "communityCount": 2, "buildingCount": 5, "roomCount": 10, "ownerCount": 3,
     "repairTotal": 9, "repairOpen": 7, "repairOverdue": 1, "repairEvaluated": 2, "avgEvaluationScore": 4.50,
     "appealTotal": 6, "appealOpen": 5, "appealCompleted": 1, "appealSuperviseTotal": 2,
-    "billTotal": 20, "billAmountTotal": 12270.40, "billAmountPaid": 6845.50, "billAmountUnpaid": 5424.90,
-    "collectionRate": 55.79, "overdueBillCount": 3, "overdueAmount": 1234.00,
+    "billTotal": 20, "billAmountTotal": 5352.40, "billAmountPaid": 2344.40, "billAmountUnpaid": 3008.00,
+    "collectionRate": 43.80, "overdueBillCount": 3, "overdueAmount": 732.40,
     "announcementTotal": 7, "announcementPublished": 6, "announcementViewTotal": 266,
     "fundDepositTotal": 755000.00, "fundExpenditureTotal": 203000.00, "fundBalance": 552000.00, "fundBalanced": true
   },
-  "repairStatusDistribution": [ { "status": "PENDING", "label": "待受理", "count": 2 } ],
-  "repairTrend": [ { "date": "2026-11-26", "created": 0, "completed": 0 } ],
-  "repairCategoryDistribution": [ { "category": "水电维修", "count": 2 } ],
-  "appealStatusDistribution": [ { "status": "PENDING", "label": "待受理", "count": 2 } ],
-  "appealTypeDistribution": [ { "type": "APPEAL", "label": "便民诉求", "count": 4 }, { "type": "COMPLAINT", "label": "投诉", "count": 2 } ],
-  "appealTrend": [ { "date": "2026-11-26", "created": 0, "completed": 0 } ],
-  "feeCollectionByPeriod": [ { "period": "2026-11", "billCount": 10, "totalAmount": 5000.00, "paidAmount": 4000.00, "unpaidAmount": 1000.00, "collectionRate": 80.00 } ],
-  "feeStatusDistribution": [ { "status": "PAID", "label": "已缴清", "count": 9, "amount": 6845.50 } ],
-  "feeTypeDistribution": [ { "feeType": "PROPERTY", "label": "物业费", "count": 14, "amount": 10000.00 }, { "feeType": "PARKING", "label": "停车费", "count": 6, "amount": 2270.40 } ],
-  "announcementByCommunity": [ { "communityId": 1, "communityName": "阳光花园小区", "total": 5, "published": 4, "viewCount": 182 }, { "communityId": 2, "communityName": "翠湖雅苑", "total": 2, "published": 2, "viewCount": 84 } ],
-  "repairByCommunity": [ { "communityId": 1, "communityName": "阳光花园小区", "total": 7, "open": 5, "overdue": 1, "evaluated": 2 }, { "communityId": 2, "communityName": "翠湖雅苑", "total": 2, "open": 2, "overdue": 0, "evaluated": 0 } ],
-  "appealByCommunity": [ { "communityId": 1, "communityName": "阳光花园小区", "total": 4, "open": 3, "completed": 1 }, { "communityId": 2, "communityName": "翠湖雅苑", "total": 2, "open": 2, "completed": 0 } ],
-  "feeByCommunity": [ { "communityId": 1, "communityName": "阳光花园小区", "billCount": 14, "totalAmount": 10000.00, "paidAmount": 6000.00, "unpaidAmount": 4000.00, "collectionRate": 60.00, "overdueCount": 2 }, { "communityId": 2, "communityName": "翠湖雅苑", "billCount": 6, "totalAmount": 2270.40, "paidAmount": 1200.00, "unpaidAmount": 1070.40, "collectionRate": 52.85, "overdueCount": 1 } ]
+  "repairStatusDistribution": [
+    { "status": "PENDING", "label": "待受理", "count": 2 },
+    { "status": "ASSIGNED", "label": "已派工", "count": 1 },
+    { "status": "PROCESSING", "label": "维修中", "count": 1 },
+    { "status": "PENDING_CONFIRM", "label": "待业主确认", "count": 1 },
+    { "status": "REWORK", "label": "重新处理中", "count": 1 },
+    { "status": "CONFIRMED", "label": "已确认", "count": 1 },
+    { "status": "EVALUATED", "label": "已评价", "count": 2 }
+  ],
+  "repairTrend": [ { "date": "2026-11-26", "created": 0, "completed": 0 }, … ],
+  "repairCategoryDistribution": [
+    { "category": "水电维修", "count": 2 },
+    { "category": "公共设施", "count": 1 },
+    { "category": "供暖设施", "count": 1 },
+    { "category": "家电维修", "count": 1 },
+    { "category": "电路照明", "count": 1 },
+    { "category": "管道疏通", "count": 1 },
+    { "category": "门窗维修", "count": 1 },
+    { "category": "门窗锁具", "count": 1 }
+  ],
+  "appealStatusDistribution": [
+    { "status": "PENDING", "label": "待受理", "count": 2 },
+    { "status": "ACCEPTED", "label": "已受理", "count": 1 },
+    { "status": "PROCESSING", "label": "处理中", "count": 1 },
+    { "status": "REPLIED", "label": "待确认办结", "count": 1 },
+    { "status": "COMPLETED", "label": "已办结", "count": 1 }
+  ],
+  "appealTypeDistribution": [
+    { "type": "APPEAL", "label": "便民诉求", "count": 4 },
+    { "type": "COMPLAINT", "label": "投诉", "count": 2 }
+  ],
+  "appealTrend": [ { "date": "2026-11-26", "created": 0, "completed": 0 }, … ],
+  "feeCollectionByPeriod": [
+    { "period": "2026-11", "billCount": 10, "totalAmount": 2676.20, "paidAmount": 1943.80, "unpaidAmount": 732.40, "collectionRate": 72.63 },
+    { "period": "2026-12", "billCount": 10, "totalAmount": 2676.20, "paidAmount": 400.60, "unpaidAmount": 2275.60, "collectionRate": 14.97 }
+  ],
+  "feeStatusDistribution": [
+    { "status": "UNPAID", "label": "待缴费", "count": 8, "amount": 2275.60 },
+    { "status": "PAID", "label": "已缴清", "count": 9, "amount": 2344.40 },
+    { "status": "OVERDUE", "label": "已逾期", "count": 3, "amount": 732.40 }
+  ],
+  "feeTypeDistribution": [
+    { "feeType": "PROPERTY", "label": "物业费", "count": 14, "amount": 4392.40 },
+    { "feeType": "PARKING", "label": "停车费", "count": 6, "amount": 960.00 }
+  ],
+  "announcementByCommunity": [
+    { "communityId": 1, "communityName": "阳光花园小区", "total": 4, "published": 3, "viewCount": 182 },
+    { "communityId": 2, "communityName": "翠湖雅苑", "total": 3, "published": 3, "viewCount": 84 }
+  ],
+  "repairByCommunity": [
+    { "communityId": 1, "communityName": "阳光花园小区", "total": 6, "open": 4, "overdue": 1, "evaluated": 2 },
+    { "communityId": 2, "communityName": "翠湖雅苑", "total": 3, "open": 3, "overdue": 0, "evaluated": 0 }
+  ],
+  "appealByCommunity": [
+    { "communityId": 1, "communityName": "阳光花园小区", "total": 4, "open": 3, "completed": 1 },
+    { "communityId": 2, "communityName": "翠湖雅苑", "total": 2, "open": 2, "completed": 0 }
+  ],
+  "feeByCommunity": [
+    { "communityId": 1, "communityName": "阳光花园小区", "billCount": 14, "totalAmount": 3610.00, "paidAmount": 1473.20, "unpaidAmount": 2136.80, "collectionRate": 40.81, "overdueCount": 3 },
+    { "communityId": 2, "communityName": "翠湖雅苑", "billCount": 6, "totalAmount": 1742.40, "paidAmount": 871.20, "unpaidAmount": 871.20, "collectionRate": 50.00, "overdueCount": 0 }
+  ]
 }
 ```
+
+> 以上口径已与 V2 seed、`DashboardIntegrationTest`（PR #5）一致；旧示例中 `billAmountTotal 12270.40 / paid 6845.50` 等数字与 seed 不符且自身不自洽（paid 6845.50 ≠ 分小区 6000+1200），已按真实 seed 修正。种子随执行日期相对生成；`filters` 的日期、账期 `2026-11`/`2026-12` 会随运行日期变化。
 
 计算说明（必须一致）：
 - `repairOpen = total - EVALUATED 数`；`repairEvaluated = EVALUATED 数`；`repairOverdue` 按第 6 节超时口径统计；`avgEvaluationScore` 为有评分工单均值，保留 2 位，无评分=0。
@@ -492,7 +544,19 @@ PENDING(待受理) --accept--> ACCEPTED(已受理) --process--> PROCESSING(处�
 - `feeTypeDistribution` 按 feeType 分组，`amount` 为账单金额合计。
 - `repairByCommunity` 的 `open/overdue/evaluated` 同 overview 口径；`appealByCommunity` 同理；`feeByCommunity` 的 `overdueCount` 为该小区 `OVERDUE` 账单数。
 - 金额合计用 `BigDecimal`，比率四舍五入保留 2 位。
+- 排序：`repairStatusDistribution` 按报修状态机顺序（PENDING→ASSIGNED→PROCESSING→PENDING_CONFIRM→REWORK→CONFIRMED→EVALUATED）、`appealStatusDistribution` 按诉求状态机顺序（PENDING→ACCEPTED→PROCESSING→REPLIED→COMPLETED）且仅返回 `count>0`；`repairCategoryDistribution` 按 count 降序、名称升序；`appealTypeDistribution` 按 APPEAL→COMPLAINT；`feeTypeDistribution` 按 PROPERTY→PARKING；`feeStatusDistribution` 按 UNPAID→PAID→OVERDUE；按小区数组按 communityId 升序。
 - 权限：STAFF/ADMIN；OWNER 调用返回 403。测试需覆盖：seed 数据口径、communityId 过滤、日期范围校验、按小区统计与总额一致性。
+- **数据时点**：`overview` 与分布/趋势是“查询时点”的实时聚合；seed 快照仅用于文档示例与验收基线，业务操作后数值会变化。
+
+**seed 快照按小区口径**（与上方示例同一次查询；`communityId=1/2` 时 overview 与各分小区条目对应）：
+
+| 口径 | 报修 total/open/overdue/evaluated | 诉求 total/open/completed | 账单 张数/应收/实收/欠费/收缴率/逾期 | 公告 total/published/浏览 | 基金 缴存/支出/余额 |
+|---|---|---|---|---|---|
+| 全部小区 | 9 / 7 / 1 / 2 | 6 / 5 / 1 | 20 / 5352.40 / 2344.40 / 3008.00 / 43.80% / 3 | 7 / 6 / 266 | 755000.00 / 203000.00 / 552000.00 |
+| 阳光花园（c1） | 6 / 4 / 1 / 2 | 4 / 3 / 1 | 14 / 3610.00 / 1473.20 / 2136.80 / 40.81% / 3 | 4 / 3 / 182 | 500000.00 / 133000.00 / 367000.00 |
+| 翠湖雅苑（c2） | 3 / 3 / 0 / 0 | 2 / 2 / 0 | 6 / 1742.40 / 871.20 / 871.20 / 50.00% / 0 | 3 / 3 / 84 | 255000.00 / 70000.00 / 185000.00 |
+
+> 基金汇总是**当前时点全量口径**，受 `communityId` 影响、不受日期范围影响；`repairStatusDistribution`（2/1/1/1/1/1/2）、`appealStatusDistribution`（2/1/1/1/1）、`appealTypeDistribution`（APPEAL 4 / COMPLAINT 2）与 `repairCategoryDistribution`（水电维修 2，其余 7 类各 1）见上方示例。种子随执行日期相对生成；账期与 `filters` 日期以实际运行日为准。
 
 ---
 
