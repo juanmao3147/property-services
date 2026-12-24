@@ -60,4 +60,121 @@
         UPDATE users SET last_login_at = #{loginAt} WHERE id = #{id}
     </update>
 
+    <!-- ==================== 用户管理扩展 ==================== -->
+
+    <sql id="UserListColumns">
+        u.id, u.username, u.nickname, u.real_name, u.phone, u.email, u.avatar_url,
+        u.openid, u.community_id, c.name AS community_name, u.status, u.last_login_at, u.created_at, u.updated_at
+    </sql>
+
+    <sql id="UserFilters">
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (u.username LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                    OR u.phone LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.role != null and q.role != ''">
+                AND EXISTS (
+                    SELECT 1 FROM user_roles ur
+                    JOIN roles rr ON rr.id = ur.role_id
+                    WHERE ur.user_id = u.id AND rr.code = #{q.role}
+                )
+            </if>
+            <if test="q.communityId != null">
+                AND u.community_id = #{q.communityId}
+            </if>
+            <if test="q.status != null">
+                AND u.status = #{q.status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectUserPage" resultType="com.community.property.system.entity.User">
+        SELECT <include refid="UserListColumns"/>
+        FROM users u
+        LEFT JOIN communities c ON c.id = u.community_id
+        <include refid="UserFilters"/>
+        ORDER BY u.created_at DESC, u.id DESC
+        LIMIT #{q.offset}, #{q.safeSize}
+    </select>
+
+    <select id="countUserPage" resultType="long">
+        SELECT COUNT(*)
+        FROM users u
+        LEFT JOIN communities c ON c.id = u.community_id
+        <include refid="UserFilters"/>
+    </select>
+
+    <select id="selectUserOptions" resultType="com.community.property.system.dto.UserOptionVO">
+        SELECT u.id, u.username, u.real_name, u.phone, u.community_id, c.name AS community_name
+        FROM users u
+        LEFT JOIN communities c ON c.id = u.community_id
+        <where>
+            u.status = 1
+            <if test="role != null and role != ''">
+                AND EXISTS (
+                    SELECT 1 FROM user_roles ur
+                    JOIN roles rr ON rr.id = ur.role_id
+                    WHERE ur.user_id = u.id AND rr.code = #{role}
+                )
+            </if>
+            <if test="communityId != null">
+                AND u.community_id = #{communityId}
+            </if>
+        </where>
+        ORDER BY u.id ASC
+    </select>
+
+    <select id="findAllRoles" resultType="com.community.property.system.entity.Role">
+        SELECT id, code, name, description, created_at
+        FROM roles
+        ORDER BY id ASC
+    </select>
+
+    <select id="findRolesByUserIds" resultType="com.community.property.system.entity.UserRoleRow">
+        SELECT ur.user_id, r.id, r.code, r.name, r.description
+        FROM user_roles ur
+        JOIN roles r ON r.id = ur.role_id
+        WHERE ur.user_id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+        ORDER BY ur.user_id ASC, r.id ASC
+    </select>
+
+    <select id="countCommunityById" resultType="int">
+        SELECT COUNT(*) FROM communities WHERE id = #{id}
+    </select>
+
+    <select id="lockEnabledAdminIds" resultType="java.lang.Long">
+        SELECT DISTINCT u.id
+        FROM users u
+        JOIN user_roles ur ON ur.user_id = u.id
+        JOIN roles r ON r.id = ur.role_id
+        WHERE r.code = 'ADMIN' AND u.status = 1
+        ORDER BY u.id ASC
+        FOR UPDATE
+    </select>
+
+    <update id="updateUser" parameterType="com.community.property.system.entity.User">
+        UPDATE users
+        SET real_name = #{realName},
+            nickname = #{nickname},
+            phone = #{phone},
+            email = #{email},
+            avatar_url = #{avatarUrl},
+            community_id = #{communityId},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE users SET password_hash = #{passwordHash} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteUserRoles">
+        DELETE FROM user_roles WHERE user_id = #{userId}
+    </delete>
+
 </mapper>
